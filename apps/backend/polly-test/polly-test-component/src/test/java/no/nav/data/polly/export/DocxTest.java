@@ -177,6 +177,24 @@ public class DocxTest {
     }
 
     @Test
+    void exportsAllPurposesWithAnUnfinishedTreatmentReferencingARemovedSubDepartment() throws Exception {
+        process.getData().setStatus(ProcessStatus.IN_PROGRESS);
+        process.getData().getAffiliation().setSubDepartments(List.of("REMOVED_SUB_DEPARTMENT", "PEN"));
+        mockAlert(process);
+        when(processRepository.findByPurpose("AAP")).thenReturn(List.of(process));
+
+        byte[] archive = processToDocx.generateZipForAllPurpose(DocumentAccess.INTERNAL);
+        var documents = new java.util.ArrayList<String>();
+        try (var zip = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(archive))) {
+            while (zip.getNextEntry() != null) {
+                documents.add(unzip(zip.readAllBytes()).get("word/document.xml"));
+            }
+        }
+        assertThat(documents).anySatisfy(xml -> assertThat(xml).contains(
+                "Saksbehandling", "Under arbeid", "REMOVED_SUB_DEPARTMENT", "NAV Familie- og pensjonsytelser"));
+    }
+
+    @Test
     void testEmptyProcess() {
         CodelistStub.initializeCodelist();
         ProcessRequest req = new ProcessRequest();

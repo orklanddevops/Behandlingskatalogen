@@ -836,7 +836,11 @@ public class ProcessToDocx {
     }
 
     private static String shortName(ListName listName, String code) {
-        return code == null ? "" : CodelistStaticService.getCodelist(listName, code).getShortName();
+        if (code == null) return "";
+        // Historical treatments may reference codes that have since been removed.
+        return Optional.ofNullable(CodelistStaticService.getCodelist(listName, code))
+                .map(Codelist::getShortName)
+                .orElse(code);
     }
 
     private static String processStatusText(ProcessData data) {
