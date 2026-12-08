@@ -189,7 +189,7 @@ const Header = ({ themeMode, onThemeModeChange, origin }: IHeaderProps) => {
     <InternalHeader className='polly-white-internalheader' data-orkland-theme={themeMode}>
       <InternalHeader.Title href='/'>
         <span className='orkland-header-title'>
-          <span>Databehandlingskatalogen</span>
+          <span>Behandlingskatalogen</span>
           <span className='orkland-header-organization'>Orkland kommune</span>
         </span>
       </InternalHeader.Title>
