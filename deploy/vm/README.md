@@ -514,3 +514,31 @@ can be saved without a new directory request; selecting a new employee requires
 successful resolution. Existing saved snapshots are retained until the assignment
 is removed/reselected. System information is attached to the current SYSTEM code;
 code-list replacement/deletion workflows do not currently transfer these records.
+
+## Sign-in on both DNS names
+
+The generator allows both digikatalogen.orkland.kommune.no and
+behandlingskatalogen.orkland.kommune.no.
+In the Entra sign-in app registration, under Authentication / Web, register both:
+
+- https://digikatalogen.orkland.kommune.no/oauth2/callback
+- https://behandlingskatalogen.orkland.kommune.no/oauth2/callback
+
+After updating the checkout on the VM, run from the project root:
+
+```sh
+node scripts/vm-auth.mjs --update-origins --output .vm-auth.compose.json
+npm run deploy
+npm run status
+bash scripts/vm.sh reload-https
+```
+
+The update requires the existing file and only adds allowed origins. It preserves
+credentials, encryption keys, group mappings and other settings. Initial identity
+files are not required. Do not regenerate the entire configuration just to add a
+hostname. Deploying code alone does not update the protected configuration.
+The reload applies the server names to an already running HTTPS gateway.
+
+On the PC, use `node scripts/vm-auth.mjs --update-origins` without `--output`
+to update the generated copy in ~/.config/behandlingskatalogen instead.
+Verify a complete sign-in on each hostname after deployment.

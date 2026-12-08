@@ -6,7 +6,21 @@ import { fileURLToPath } from 'node:url'
 
 export const tenantId = '91d14ddc-e451-4a63-83a5-7c9dc6335632'
 export const publicUrl = 'https://digikatalogen.orkland.kommune.no'
+export const publicUrls = [publicUrl, 'https://behandlingskatalogen.orkland.kommune.no']
 const guid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
+
+export function updateAuthOrigins(config) {
+  const environment = config.services.backend.environment
+  const settings = JSON.parse(environment.SPRING_APPLICATION_JSON)
+  const current = settings['polly.security.redirectUris']
+  if (!Array.isArray(current) || current.some(uri => typeof uri !== 'string')) {
+    throw new Error('Expected a redirect URI list in the existing configuration.')
+  }
+  settings['polly.security.redirectUris'] = [...new Set([...current, ...publicUrls.map(url => url + '/')])]
+  // Preserve Compose-escaped secrets and every other setting.
+  environment.SPRING_APPLICATION_JSON = JSON.stringify(settings)
+  return config
+}
 
 export function buildAuth({ clientId, clientSecret, tenant = tenantId, origin = publicUrl,
   encryptionKey = randomBytes(32).toString('hex'), writeGroups = [], superGroups = [], adminGroups = [] }) {
@@ -30,7 +44,7 @@ export function buildAuth({ clientId, clientSecret, tenant = tenantId, origin = 
     'polly.security.enabled': true,
     'polly.security.client.enabled': false,
     'polly.security.enc-key': encryptionKey,
-    'polly.security.redirectUris': [url.origin + '/'],
+    'polly.security.redirectUris': (publicUrls.includes(url.origin) ? publicUrls : [url.origin]).map(origin => origin + '/'),
     'polly.security.write-groups': writeGroups,
     'polly.security.super-groups': superGroups,
     'polly.security.admin-groups': adminGroups,
@@ -47,16 +61,26 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     const identityDir = join(homedir(), '.config/behandlingskatalogen')
     let output = join(identityDir, 'vm-auth.compose.json')
+    let updateOriginsOnly = false
     const groups = { writeGroups: [], superGroups: [], adminGroups: [] }
     const args = process.argv.slice(2)
     while (args.length) {
-      const flag = args.shift(), value = args.shift()
+      const flag = args.shift()
+      if (flag === '--update-origins') { updateOriginsOnly = true; continue }
+      const value = args.shift()
       if (!value) throw new Error('Missing option value.')
       if (flag === '--output') output = resolve(value)
       else if (flag === '--write-group') groups.writeGroups.push(value)
       else if (flag === '--super-group') groups.superGroups.push(value)
       else if (flag === '--admin-group') groups.adminGroups.push(value)
       else throw new Error('Unknown option.')
+    }
+    if (updateOriginsOnly) {
+      const config = updateAuthOrigins(JSON.parse(readFileSync(output, 'utf8')))
+      writeFileSync(output, JSON.stringify(config, null, 2) + '\n', { mode: 0o600 })
+      chmodSync(output, 0o600)
+      console.log('Updated allowed sign-in origins in: ' + output)
+      process.exit(0)
     }
     const ids = Object.fromEntries(readFileSync(join(identityDir, 'identifiers.env'), 'utf8').split(/\r?\n/)
       .filter(Boolean).map(line => { const at = line.indexOf('='); return [line.slice(0, at), line.slice(at + 1)] }))

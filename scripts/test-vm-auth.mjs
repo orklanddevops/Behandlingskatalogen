@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { buildAuth, tenantId, publicUrl } from './vm-auth.mjs'
+import { buildAuth, tenantId, publicUrls, updateAuthOrigins } from './vm-auth.mjs'
 
 const clientId = '20777086-f460-4273-8c1f-8bc297e8ad07'
 const decode = config => JSON.parse(config.services.backend.environment.SPRING_APPLICATION_JSON.replaceAll('$$', '$'))
@@ -16,7 +16,7 @@ test('Orkland identity replaces both local client placeholders and NAV discovery
   assert.equal(settings['azure.activedirectory.plain-client-secret'], 'fixture-secret')
   assert.ok(settings['azure.activedirectory.well-known'].includes('/' + tenantId + '/'))
   assert.ok(settings['azure.activedirectory.openid-config-token-endpoint'].includes('/' + tenantId + '/'))
-  assert.deepEqual(settings['polly.security.redirectUris'], [publicUrl + '/'])
+  assert.deepEqual(settings['polly.security.redirectUris'], publicUrls.map(url => url + '/'))
   assert.equal(settings['polly.security.enabled'], true)
   assert.deepEqual(settings['polly.security.admin-groups'], [])
   assert.match(settings['polly.security.enc-key'], /^[0-9a-f]{64}$/)
@@ -42,4 +42,18 @@ test('Compose preserves literal dollar signs and applies auth alongside the host
     assert.equal(settings['polly.security.enabled'], true)
     assert.equal(config.services.backend.environment.SERVER_FORWARD_HEADERS_STRATEGY, 'framework')
   } finally { rmSync(temp, { recursive: true, force: true }) }
+})
+
+test('updating origins preserves credentials, encryption key and group access', () => {
+  const config = buildAuth({ clientId, clientSecret: 'fixture$PASSWORD${SUBSTITUTION}$$end',
+    origin: 'https://existing.example.no', adminGroups: [clientId] })
+  const before = decode(config)
+  const updated = updateAuthOrigins(config)
+  const after = decode(updated)
+  assert.deepEqual(after['polly.security.redirectUris'], ['https://existing.example.no/', ...publicUrls.map(url => url + '/')])
+  delete before['polly.security.redirectUris']
+  delete after['polly.security.redirectUris']
+  assert.deepEqual(after, before)
+  const once = JSON.stringify(updated)
+  assert.equal(JSON.stringify(updateAuthOrigins(updated)), once)
 })
