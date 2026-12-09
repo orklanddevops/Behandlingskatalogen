@@ -40,8 +40,12 @@ export default function Veileder() {
           Kontakt systemansvarlig i Orkland kommune for spørsmål om tilgang, dokumentasjon eller
           endringer i katalogen.
         </BodyLong>
-        <Link href='https://www.orkland.kommune.no/' target='_blank' rel='noopener noreferrer'>
-          Orkland kommunes nettsted
+        <Link
+          href='https://orklanddevops.github.io/orkata/behandlingskatalog'
+          target='_blank'
+          rel='noopener noreferrer'
+        >
+          Fullstendig veiledning til Behandlingskatalogen
         </Link>
       </section>
     </main>

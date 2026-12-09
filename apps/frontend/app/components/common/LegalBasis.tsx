@@ -45,7 +45,7 @@ export const LegalBasisView = (props: ILegalBasisViewProps) => {
       {gdprDisplay}
       {(nationalLawDisplay || descriptionText) && (
         <>
-          {gdprDisplay ? ' ' : ''}
+          {gdprDisplay && <br />}
           {nationalLawDisplay} {descriptionText}
         </>
       )}
