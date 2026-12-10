@@ -69,6 +69,15 @@ export default function ConceptList() {
     setSearch({ query: query.trim(), domain: domain.trim(), status, page: 0 })
   }
 
+  const resetSearch = () => {
+    setQuery('')
+    setDomain('')
+    setStatus('')
+    setLoading(true)
+    setError('')
+    setSearch({ query: '', domain: '', status: '', page: 0 })
+  }
+
   const goToPage = (page: number) => {
     setLoading(true)
     setError('')
@@ -127,6 +136,9 @@ export default function ConceptList() {
         </Select>
         <Button type='submit' loading={loading}>
           Søk
+        </Button>
+        <Button type='button' variant='tertiary' onClick={resetSearch}>
+          Nullstill søk
         </Button>
       </form>
       {error && <Alert variant='error'>{error}</Alert>}
