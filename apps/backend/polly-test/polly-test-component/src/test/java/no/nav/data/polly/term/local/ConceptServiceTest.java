@@ -18,7 +18,7 @@ class ConceptServiceTest {
     private final ConceptService service = new ConceptService(repository);
     private static final LocalDate REVISED = LocalDate.of(2026, 1, 1);
     @BeforeEach void setup() {
-        when(repository.saveAndFlush(any())).thenAnswer(invocation -> {
+        when(repository.save(any())).thenAnswer(invocation -> {
             Concept entity = invocation.getArgument(0);
             if (entity.getVersion() == null) entity.setVersion(0L);
             return entity;
@@ -32,6 +32,7 @@ class ConceptServiceTest {
     @Test void savesAllMetadataAndDoesNotReplaceTheRevisionDateWithTheSaveDate() {
         var related = UUID.randomUUID();
         when(repository.existsById(related)).thenReturn(true);
+        when(repository.findById(related)).thenReturn(Optional.of(entity(related, ConceptData.Status.DRAFT)));
         var relations = List.of(new ConceptData.Relation(related, ConceptData.RelationType.BROADER));
         var saved = service.create(new ConceptRequest(null, data(ConceptData.Status.APPROVED, " Fageier ", " Helse ", REVISED, relations)));
         assertThat(saved.id()).isNotNull();
@@ -73,7 +74,7 @@ class ConceptServiceTest {
         when(repository.findById(id)).thenReturn(Optional.of(existing));
         assertThatThrownBy(() -> service.update(id, new ConceptRequest(1L, existing.getData())))
                 .isInstanceOfSatisfying(ResponseStatusException.class, exception -> assertThat(exception.getStatusCode().value()).isEqualTo(409));
-        verify(repository, never()).saveAndFlush(any());
+        verify(repository, never()).save(any());
     }
     @Test void onlyApprovedConceptsAreSelectableButRetiredConceptsCanStillBeResolved() {
         var local = new LocalTermService(repository, service);
@@ -94,6 +95,62 @@ class ConceptServiceTest {
         verify(repository).search(eq("%a!_!%!!%"), eq("APPROVED"), eq(""), any());
         assertThatThrownBy(() -> service.search("", null, "", 0, 101)).isInstanceOf(ValidationException.class);
     }
+
+    @Test void createsTheCorrectReverseForEachRelationTypeWithoutChangingOtherMetadata() {
+        for (var type : ConceptData.RelationType.values()) {
+            var targetId = UUID.randomUUID();
+            var target = entity(targetId, ConceptData.Status.APPROVED);
+            var before = target.getData();
+            when(repository.existsById(targetId)).thenReturn(true);
+            when(repository.findById(targetId)).thenReturn(Optional.of(target));
+            var saved = service.create(new ConceptRequest(null,
+                    data(ConceptData.Status.DRAFT, "", "", null, List.of(new ConceptData.Relation(targetId, type)))));
+            var expected = switch (type) {
+                case RELATED -> ConceptData.RelationType.RELATED;
+                case BROADER -> ConceptData.RelationType.NARROWER;
+                case NARROWER -> ConceptData.RelationType.BROADER;
+            };
+            assertThat(target.getData()).isEqualTo(before.withRelations(
+                    List.of(new ConceptData.Relation(saved.id(), expected))));
+        }
+    }
+
+    @Test void removingFromTheOtherEndRemovesOnlyTheMatchingReverse() {
+        var first = entity(UUID.randomUUID(), ConceptData.Status.APPROVED);
+        var second = entity(UUID.randomUUID(), ConceptData.Status.APPROVED);
+        var unrelated = new ConceptData.Relation(UUID.randomUUID(), ConceptData.RelationType.RELATED);
+        first.setData(first.getData().withRelations(List.of(
+                new ConceptData.Relation(second.getId(), ConceptData.RelationType.BROADER), unrelated)));
+        second.setData(second.getData().withRelations(List.of(
+                new ConceptData.Relation(first.getId(), ConceptData.RelationType.NARROWER))));
+        when(repository.findById(second.getId())).thenReturn(Optional.of(second));
+        when(repository.findById(first.getId())).thenReturn(Optional.of(first));
+        var before = first.getData();
+        service.update(second.getId(), new ConceptRequest(2L, second.getData().withRelations(List.of())));
+        assertThat(first.getData()).isEqualTo(before.withRelations(List.of(unrelated)));
+        assertThat(second.getData().relations()).isEmpty();
+    }
+
+    @Test void changingTypeReplacesTheReverseAndUnchangedRelationsAreNotWrittenAgain() {
+        var first = entity(UUID.randomUUID(), ConceptData.Status.APPROVED);
+        var second = entity(UUID.randomUUID(), ConceptData.Status.APPROVED);
+        first.setData(first.getData().withRelations(List.of(
+                new ConceptData.Relation(second.getId(), ConceptData.RelationType.BROADER))));
+        second.setData(second.getData().withRelations(List.of(
+                new ConceptData.Relation(first.getId(), ConceptData.RelationType.NARROWER))));
+        when(repository.findById(first.getId())).thenReturn(Optional.of(first));
+        when(repository.findById(second.getId())).thenReturn(Optional.of(second));
+        when(repository.existsById(second.getId())).thenReturn(true);
+        var updated = first.getData().withRelations(List.of(
+                new ConceptData.Relation(second.getId(), ConceptData.RelationType.RELATED)));
+        service.update(first.getId(), new ConceptRequest(2L, updated));
+        assertThat(second.getData().relations()).containsExactly(
+                new ConceptData.Relation(first.getId(), ConceptData.RelationType.RELATED));
+        clearInvocations(repository);
+        service.update(first.getId(), new ConceptRequest(2L, first.getData()));
+        verify(repository, never()).save(same(second));
+    }
+
     static Concept entity(UUID id, ConceptData.Status status) {
         var entity = new Concept();
         entity.setId(id);

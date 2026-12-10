@@ -24,8 +24,13 @@ Alle katalogoppslag krever innlogging når applikasjonens sikkerhet er aktivert.
 I utviklingsprofilen uten autentisering gjelder prosjektets eksisterende åpne
 utviklingsoppsett. Ikke bruk denne profilen som tilgangskontroll i produksjon.
 
-Relasjoner er enveis og angir om målbegrepet er relatert, overordnet eller
-underordnet det redigerte begrepet. Mål må finnes og kan ikke være begrepet selv.
+Relasjoner angir om målbegrepet er relatert, overordnet eller underordnet det
+redigerte begrepet. Ved lagring opprettes motrelasjonen automatisk:
+Relatert ↔ Relatert og Overordnet ↔ Underordnet. Endring og fjerning oppdaterer
+begge begrepene i samme transaksjon. Øvrige metadata og sist revidert bevares på
+målbegrepet, mens teknisk endringsstempel, audit og versjonsnummer oppdateres.
+Uendrede motrelasjoner lagres ikke på nytt. Berørte begreper låses i fast
+rekkefølge for å unngå at samtidige endringer overskriver hverandre. Mål må finnes og kan ikke være begrepet selv.
 Samme relasjonstype til samme mål kan ikke registreres to ganger.
 
 ## Kobling til opplysningstyper
@@ -68,6 +73,10 @@ Lagring bruker eksisterende audit-mekanisme og optimistisk versjonskontroll.
 Commit og push endringene. På VM-en, fra prosjektmappen, kjør `npm run update`.
 Både backend og frontend må bygges. Flyway kjører
 `V1.45__local_concepts.sql` og oppretter den nye tabellen.
+Flyway kjører også `V1.46__bidirectional_concept_relations.sql`, som fyller inn
+manglende motrelasjoner på eksisterende begreper uten å duplisere dem.
+Migreringen øker versjonsnummer og oppdaterer teknisk endringsstempel bare på
+begrepene som får nye relasjoner; faglig revisjonsdato endres ikke.
 Ta vanlig databasesikkerhetskopi før produksjonssetting av migreringen.
 Eksisterende data, innloggingsoppsett og eksterne begrepsreferanser beholdes.
 

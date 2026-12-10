@@ -43,6 +43,95 @@ class ConceptPersistenceTest {
         if (factory != null) factory.close();
         AuditVersionListener.setRepo(previous);
     }
+
+    private Concept fixture() {
+        var entity = ConceptServiceTest.entity(UUID.randomUUID(), ConceptData.Status.APPROVED);
+        entity.setVersion(null);
+        entity.setCreatedBy("Test");
+        entity.setCreatedDate(LocalDateTime.now());
+        try (var session = factory.openSession()) {
+            var transaction = session.beginTransaction();
+            session.persist(entity);
+            transaction.commit();
+        }
+        return entity;
+    }
+
+    private ConceptResponse update(Concept entity, ConceptData data, Long version) {
+        var manager = new org.springframework.orm.jpa.JpaTransactionManager(factory);
+        return new org.springframework.transaction.support.TransactionTemplate(manager).execute(transaction -> {
+            var em = org.springframework.orm.jpa.SharedEntityManagerCreator.createSharedEntityManager(factory);
+            var repository = new JpaRepositoryFactory(em).getRepository(ConceptRepository.class);
+            return new ConceptService(repository).update(entity.getId(), new ConceptRequest(version, data));
+        });
+    }
+
+    @Test void serviceStoresAndRemovesBothDirectionsAtomicallyAndRejectsStaleTargetEdits() {
+        var first = fixture();
+        var second = fixture();
+        var original = second.getData();
+        update(first, first.getData().withRelations(List.of(
+                new ConceptData.Relation(second.getId(), ConceptData.RelationType.BROADER))), first.getVersion());
+        Concept refreshed;
+        try (var session = factory.openSession()) {
+            refreshed = session.find(Concept.class, second.getId());
+            assertThat(refreshed.getData()).isEqualTo(original.withRelations(List.of(
+                    new ConceptData.Relation(first.getId(), ConceptData.RelationType.NARROWER))));
+            assertThat(refreshed.getVersion()).isGreaterThan(second.getVersion());
+        }
+        assertThatThrownBy(() -> update(second, original, second.getVersion()))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+        update(refreshed, refreshed.getData().withRelations(List.of()), refreshed.getVersion());
+        try (var session = factory.openSession()) {
+            assertThat(session.find(Concept.class, first.getId()).getData().relations()).isEmpty();
+            assertThat(session.find(Concept.class, second.getId()).getData().relations()).isEmpty();
+        }
+        verify(audit, atLeastOnce()).save(argThat(entry ->
+                second.getId().toString().equals(entry.getTableId())
+                && entry.getAction() == no.nav.data.common.auditing.domain.Action.UPDATE));
+    }
+
+    @Test void migrationBackfillsExistingRelationsWithoutDuplicatesOrMetadataLoss() throws Exception {
+        var untouched = fixture();
+        for (var type : ConceptData.RelationType.values()) {
+            var first = fixture();
+            var second = fixture();
+            try (var session = factory.openSession()) {
+                var transaction = session.beginTransaction();
+                var entity = session.find(Concept.class, first.getId());
+                entity.setData(entity.getData().withRelations(List.of(new ConceptData.Relation(second.getId(), type))));
+                transaction.commit();
+            }
+            executeRelationMigration();
+            ConceptData.RelationType reverse = switch (type) {
+                case RELATED -> ConceptData.RelationType.RELATED;
+                case BROADER -> ConceptData.RelationType.NARROWER;
+                case NARROWER -> ConceptData.RelationType.BROADER;
+            };
+            Long version;
+            try (var session = factory.openSession()) {
+                var loaded = session.find(Concept.class, second.getId());
+                assertThat(loaded.getData()).isEqualTo(second.getData().withRelations(List.of(
+                        new ConceptData.Relation(first.getId(), reverse))));
+                version = loaded.getVersion();
+                assertThat(version).isEqualTo(second.getVersion() + 1);
+            }
+            executeRelationMigration();
+            try (var session = factory.openSession()) {
+                assertThat(session.find(Concept.class, second.getId()).getVersion()).isEqualTo(version);
+                assertThat(session.find(Concept.class, untouched.getId()).getVersion()).isEqualTo(untouched.getVersion());
+            }
+        }
+    }
+
+    private void executeRelationMigration() throws Exception {
+        try (var connection = DriverManager.getConnection(System.getenv("BK_CONCEPT_TEST_DB"), "bk_test", "");
+             var statement = connection.createStatement();
+             var migration = getClass().getResourceAsStream("/db/migration/V1.46__bidirectional_concept_relations.sql")) {
+            statement.execute(new String(migration.readAllBytes(), StandardCharsets.UTF_8));
+        }
+    }
+
     @Test void migrationPersistsMetadataAuditsAndQueriesTheRealDatabase() {
         var id = UUID.randomUUID();
         var entity = ConceptServiceTest.entity(id, ConceptData.Status.APPROVED);

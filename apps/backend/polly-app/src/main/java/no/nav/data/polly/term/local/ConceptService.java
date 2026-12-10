@@ -12,6 +12,9 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Locale;
+import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.stream.Stream;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -69,10 +72,47 @@ public class ConceptService {
                 throw new ValidationException("En relasjon må vise til et annet eksisterende begrep.");
             }
         }
+        var oldRelations = entity.getData() == null ? List.<ConceptData.Relation>of() : entity.getData().relations();
+        var affected = Stream.concat(oldRelations.stream(), relations.stream())
+                .map(ConceptData.Relation::targetId).distinct().sorted().toList();
+        var lockIds = new java.util.ArrayList<>(affected);
+        lockIds.add(entity.getId());
+        repository.lockRelations(lockIds);
         entity.setData(new ConceptData(text(data.name()), text(data.definition()), text(data.explanation()),
                 text(data.examples()), text(data.sources()), java.util.List.copyOf(relations), data.lastRevised(),
                 text(data.domain()), text(data.owner()), data.status()));
-        return ConceptResponse.from(repository.saveAndFlush(entity));
+        var saved = repository.save(entity);
+        synchronizeRelations(entity.getId(), oldRelations, relations, affected);
+        repository.flush();
+        return ConceptResponse.from(saved);
+    }
+
+    private void synchronizeRelations(UUID sourceId, List<ConceptData.Relation> oldRelations,
+            List<ConceptData.Relation> relations, List<UUID> affected) {
+        for (var targetId : affected) {
+            var target = find(targetId);
+            var original = target.getData();
+            var updated = new LinkedHashSet<>(original.relations());
+            oldRelations.stream().filter(relation -> relation.targetId().equals(targetId) && !relations.contains(relation))
+                    .forEach(relation -> updated.remove(new ConceptData.Relation(sourceId, inverse(relation.type()))));
+            relations.stream().filter(relation -> relation.targetId().equals(targetId))
+                    .forEach(relation -> updated.add(new ConceptData.Relation(sourceId, inverse(relation.type()))));
+            if (!List.copyOf(updated).equals(original.relations())) {
+                if (updated.size() > 100) {
+                    throw new ValidationException("Et relatert begrep har nådd grensen på 100 relasjoner.");
+                }
+                target.setData(original.withRelations(List.copyOf(updated)));
+                repository.save(target);
+            }
+        }
+    }
+
+    private static ConceptData.RelationType inverse(ConceptData.RelationType type) {
+        return switch (type) {
+            case RELATED -> ConceptData.RelationType.RELATED;
+            case BROADER -> ConceptData.RelationType.NARROWER;
+            case NARROWER -> ConceptData.RelationType.BROADER;
+        };
     }
 
     private Concept find(UUID id) {

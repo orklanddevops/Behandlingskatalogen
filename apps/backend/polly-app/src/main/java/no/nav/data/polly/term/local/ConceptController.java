@@ -31,7 +31,7 @@ public class ConceptController {
     public ConceptResponse update(@PathVariable UUID id, @Valid @RequestBody ConceptRequest request) {
         return service.update(id, request);
     }
-    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    @ExceptionHandler({ObjectOptimisticLockingFailureException.class, org.springframework.dao.PessimisticLockingFailureException.class})
     public ResponseEntity<Map<String, String>> conflict() {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message",
                 "Begrepet er endret av en annen bruker. Last inn på nytt før du lagrer."));

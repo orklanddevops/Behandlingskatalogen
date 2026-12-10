@@ -20,5 +20,9 @@ public record ConceptData(
         @NotNull Status status) implements Serializable {
     public enum Status { DRAFT, IN_REVIEW, APPROVED, DEPRECATED }
     public enum RelationType { RELATED, BROADER, NARROWER }
+    public ConceptData withRelations(List<Relation> value) {
+        return new ConceptData(name, definition, explanation, examples, sources, value,
+                lastRevised, domain, owner, status);
+    }
     public record Relation(@NotNull UUID targetId, @NotNull RelationType type) implements Serializable {}
 }

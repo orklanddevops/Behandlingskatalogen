@@ -107,8 +107,8 @@ export default function ConceptRelations({
             ))}
           </Select>
           <BodyShort size='small'>
-            Relasjonen beskriver det valgte begrepet i forhold til dette begrepet. Den opprettes i
-            én retning.
+            Relasjonen beskriver det valgte begrepet i forhold til dette begrepet. Ved lagring
+            opprettes også motrelasjonen automatisk. Fjerner du relasjonen, fjernes den begge veier.
           </BodyShort>
           <div className='flex items-end gap-3'>
             <TextField
