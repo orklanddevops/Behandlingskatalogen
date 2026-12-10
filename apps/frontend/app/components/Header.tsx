@@ -191,7 +191,7 @@ const Header = ({ themeMode, onThemeModeChange, origin }: IHeaderProps) => {
       <InternalHeader.Title href='/'>
         <span className='flex items-center gap-3'>
           <Image
-            src='/bk-skjold.png'
+            src='/bk-skjold-kontrast.png'
             alt=''
             width={48}
             height={48}

@@ -1,0 +1,5 @@
+Tool: built-in image_gen.imagegen
+Transparent background: true
+Asset: apps/frontend/public/bk-skjold-kontrast.png
+
+Use case: precise-object-edit. Edit target: the supplied original gold-and-dark-green BK shield logo. Asset: small website header logo on both off-white light backgrounds and very dark green backgrounds, displayed at 48px square. Change ONLY the dark green outermost shield rim: give it a clear warm light-gold / champagne-gold outer contour, sufficiently substantial to remain visible at 48px, with a narrow dark green inner separator so its silhouette remains clear on light backgrounds too. Preserve the exact shield silhouette and proportions, the original gold face and its shading, the exact dark-green 'BK' letterforms, size and placement, and all other interior details. Keep identical composition and margins and preserve original square format. No new lettering or decorative elements, no glow, no background, no mockup, no drop shadow. The background outside the shield must be genuinely transparent with clean alpha edges. Produce one final logo asset.
