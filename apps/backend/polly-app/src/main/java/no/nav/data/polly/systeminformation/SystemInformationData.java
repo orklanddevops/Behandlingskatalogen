@@ -8,7 +8,19 @@ public record SystemInformationData(
         Contact systemOwner, List<Contact> administrators, List<Contact> superUsers,
         TeamReference responsibleTeam, String organisationalUnit, String supportEmail,
         String supportUrl, String notes, LocalDate lastVerifiedDate, String lastVerifiedBy,
-        String supportPhone, String emergencyEmail, String emergencyUrl, String emergencyPhone, Contact itResponsible, Technical technical, Economy economy, Accessibility accessibility, List<java.util.UUID> supplierIds, List<SystemDocument> documents) implements Serializable {
+        String supportPhone, String emergencyEmail, String emergencyUrl, String emergencyPhone, Contact itResponsible, Technical technical, Economy economy, Accessibility accessibility, List<java.util.UUID> supplierIds, List<SystemDocument> documents, List<Contact> itResponsibles) implements Serializable {
+    // Read older JSON records as a list and retain the first contact for older API consumers.
+    public SystemInformationData {
+        itResponsibles = itResponsibles == null
+                ? (itResponsible == null ? List.of() : List.of(itResponsible))
+                : List.copyOf(itResponsibles);
+        itResponsible = itResponsibles.isEmpty() ? null : itResponsibles.getFirst();
+    }
+
+    public SystemInformationData(Contact systemOwner, List<Contact> administrators, List<Contact> superUsers, TeamReference responsibleTeam, String organisationalUnit, String supportEmail, String supportUrl, String notes, LocalDate lastVerifiedDate, String lastVerifiedBy, String supportPhone, String emergencyEmail, String emergencyUrl, String emergencyPhone, Contact itResponsible, Technical technical, Economy economy, Accessibility accessibility, List<java.util.UUID> supplierIds, List<SystemDocument> documents) {
+        this(systemOwner, administrators, superUsers, responsibleTeam, organisationalUnit, supportEmail, supportUrl, notes, lastVerifiedDate, lastVerifiedBy, supportPhone, emergencyEmail, emergencyUrl, emergencyPhone, itResponsible, technical, economy, accessibility, supplierIds, documents, null);
+    }
+
     public record SystemDocument(
             @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Pattern(regexp = "HOVEDAVTALE|ANNEN_AVTALE|ROS") String type,
             @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 500) String name,
@@ -58,7 +70,14 @@ public record SystemInformationData(
     public SystemInformationData withOrganisationalUnit(String unit) {
         return new SystemInformationData(systemOwner, administrators, superUsers, responsibleTeam, unit,
                 supportEmail, supportUrl, notes, lastVerifiedDate, lastVerifiedBy,
-                supportPhone, emergencyEmail, emergencyUrl, emergencyPhone, itResponsible, technical, economy, accessibility, supplierIds, documents);
+                supportPhone, emergencyEmail, emergencyUrl, emergencyPhone, itResponsible, technical, economy, accessibility, supplierIds, documents, itResponsibles);
+    }
+
+    public SystemInformationData withItResponsibles(List<Contact> contacts) {
+        return new SystemInformationData(systemOwner, administrators, superUsers, responsibleTeam, organisationalUnit,
+                supportEmail, supportUrl, notes, lastVerifiedDate, lastVerifiedBy,
+                supportPhone, emergencyEmail, emergencyUrl, emergencyPhone, itResponsible, technical, economy,
+                accessibility, supplierIds, documents, contacts);
     }
 
     public static SystemInformationData empty() {

@@ -287,4 +287,67 @@ class SystemInformationServiceTest {
         assertThat(cleared.data().documents()).isEmpty();
     }
 
+    private SystemInformationRequest itPeople(Long version, List<String> ids) {
+        return new SystemInformationRequest(version, null, List.of(), List.of(), "", "", "", "", false,
+                "", "", "", "", null, null, null, null, null, null, ids);
+    }
+
+    @Test void multipleItPeopleAreResolvedDeduplicatedRetainedOfflineAndExplicitlyCleared() {
+        when(employees.getResource("one")).thenReturn(Optional.of(Resource.builder()
+                .navIdent("one").fullName("Ada Hansen").email("ada@example.org").build()));
+        when(employees.getResource("two")).thenReturn(Optional.of(Resource.builder()
+                .navIdent("two").fullName("Kari Olsen").email("kari@example.org").build()));
+        var saved = service.save("SIGNINAPP", itPeople(null, List.of("one", "two", "one")));
+        assertThat(saved.data().itResponsibles()).extracting(SystemInformationData.Contact::id).containsExactly("one", "two");
+        assertThat(saved.data().itResponsible()).isEqualTo(saved.data().itResponsibles().getFirst());
+        assertThat(saved.data().withOrganisationalUnit("NEW").itResponsibles()).isEqualTo(saved.data().itResponsibles());
+        var entity = new SystemInformation();
+        entity.setId(SystemInformationService.idFor("SIGNINAPP"));
+        entity.setSystemCode("SIGNINAPP");
+        entity.setVersion(saved.version());
+        entity.setData(saved.data());
+        when(repository.findById(any())).thenReturn(Optional.of(entity));
+        clearInvocations(employees);
+        var retained = service.save("SIGNINAPP", itPeople(entity.getVersion(), List.of("one", "two")));
+        assertThat(retained.data().itResponsibles()).hasSize(2);
+        verifyNoInteractions(employees);
+        var omitted = service.save("SIGNINAPP", itPeople(entity.getVersion(), null));
+        assertThat(omitted.data().itResponsibles()).hasSize(2);
+        var cleared = service.save("SIGNINAPP", itPeople(entity.getVersion(), List.of()));
+        assertThat(cleared.data().itResponsibles()).isEmpty();
+        assertThat(cleared.data().itResponsible()).isNull();
+    }
+
+    @Test void unknownNewItPeopleAreRejectedBeforeSaving() {
+        assertThatThrownBy(() -> service.save("SIGNINAPP", itPeople(null, List.of("missing"))))
+                .isInstanceOf(ValidationException.class);
+        verify(repository, never()).saveAndFlush(any());
+    }
+
+    @Test void oldJsonContactsBecomeAListAndAnExplicitEmptyListOverridesTheLegacyContact() throws Exception {
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules();
+        String legacy = "{\"itResponsible\":{\"id\":\"one\",\"name\":\"Ada Hansen\",\"email\":\"ada@example.org\"}}";
+        var old = mapper.readValue(legacy, SystemInformationData.class);
+        assertThat(old.itResponsibles()).containsExactly(old.itResponsible());
+        var cleared = mapper.readValue(legacy.replace("}}", "},\"itResponsibles\":[]}"), SystemInformationData.class);
+        assertThat(cleared.itResponsibles()).isEmpty();
+        assertThat(cleared.itResponsible()).isNull();
+    }
+
+    @Test void legacyRequestsKeepTheAdditionalItContacts() {
+        var first = new SystemInformationData.Contact("one", "Ada Hansen", "");
+        var second = new SystemInformationData.Contact("two", "Kari Olsen", "");
+        var entity = new SystemInformation();
+        entity.setId(SystemInformationService.idFor("SIGNINAPP"));
+        entity.setSystemCode("SIGNINAPP");
+        entity.setVersion(3L);
+        entity.setData(SystemInformationData.empty().withItResponsibles(List.of(first, second)));
+        when(repository.findById(any())).thenReturn(Optional.of(entity));
+        var legacy = new SystemInformationRequest(3L, null, List.of(), List.of(), "", "", "", "", false,
+                "", "", "", "", "one", null, null, null);
+        var saved = service.save("SIGNINAPP", legacy);
+        assertThat(saved.data().itResponsibles()).containsExactly(first, second);
+        verifyNoInteractions(employees);
+    }
+
 }

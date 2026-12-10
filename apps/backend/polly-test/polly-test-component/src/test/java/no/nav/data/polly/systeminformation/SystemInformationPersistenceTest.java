@@ -146,4 +146,23 @@ class SystemInformationPersistenceTest {
             if (secondTx.isActive()) secondTx.rollback();
         }
     }
+    @Test void multipleItPeopleSurviveDatabaseRoundTripsAndOrganisationChanges() {
+        var original = create("MULTI_IT");
+        var first = new SystemInformationData.Contact("it-one", "Ada Hansen", "ada@example.org");
+        var second = new SystemInformationData.Contact("it-two", "Kari Olsen", "kari@example.org");
+        try (var session = factory.openSession()) {
+            var tx = session.beginTransaction();
+            var entity = session.find(SystemInformation.class, original.getId());
+            entity.setData(entity.getData().withItResponsibles(List.of(first, second)).withOrganisationalUnit("NEW"));
+            tx.commit();
+        }
+        try (var session = factory.openSession()) {
+            var loaded = session.find(SystemInformation.class, original.getId());
+            assertThat(loaded.getData().itResponsibles()).containsExactly(first, second);
+            assertThat(loaded.getData().itResponsible()).isEqualTo(first);
+            assertThat(loaded.getData().organisationalUnit()).isEqualTo("NEW");
+            assertThat(loaded.getData().documents()).isEqualTo(original.getData().documents());
+        }
+    }
+
 }

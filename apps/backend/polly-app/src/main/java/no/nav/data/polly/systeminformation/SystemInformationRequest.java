@@ -26,7 +26,19 @@ public record SystemInformationRequest(
         @jakarta.validation.Valid SystemInformationData.Economy economy,
         @jakarta.validation.Valid SystemInformationData.Accessibility accessibility,
         @Size(max = 100) List<@jakarta.validation.constraints.NotNull UUID> supplierIds,
-        @Size(max = 500) List<@jakarta.validation.constraints.NotNull @jakarta.validation.Valid SystemDocument> documents) {
+        @Size(max = 500) List<@jakarta.validation.constraints.NotNull @jakarta.validation.Valid SystemDocument> documents,
+        @Size(max = 50) List<@jakarta.validation.constraints.NotBlank @Size(max = 100) String> itResponsibleIds) {
+    public SystemInformationRequest(Long version, String systemOwnerId, List<String> administratorIds,
+            List<String> superUserIds, String organisationalUnit, String supportEmail, String supportUrl,
+            String notes, boolean markVerified, String supportPhone, String emergencyEmail,
+            String emergencyUrl, String emergencyPhone, String itResponsibleId, TechnicalRequest technical,
+            SystemInformationData.Economy economy, SystemInformationData.Accessibility accessibility,
+            List<UUID> supplierIds, List<SystemDocument> documents) {
+        this(version, systemOwnerId, administratorIds, superUserIds, organisationalUnit, supportEmail,
+                supportUrl, notes, markVerified, supportPhone, emergencyEmail, emergencyUrl, emergencyPhone,
+                itResponsibleId, technical, economy, accessibility, supplierIds, documents, null);
+    }
+
     public SystemInformationRequest(Long version, String systemOwnerId, List<String> administratorIds,
             List<String> superUserIds, String organisationalUnit, String supportEmail, String supportUrl,
             String notes, boolean markVerified, String supportPhone, String emergencyEmail,

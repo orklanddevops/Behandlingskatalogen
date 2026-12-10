@@ -20,6 +20,7 @@ import {
   ISystemContact,
   ISystemInformation,
   ISystemInformationData,
+  getItResponsibleContacts,
   getSystemInformation,
   saveSystemInformation,
 } from '@/api/SystemInformationApi'
@@ -225,9 +226,10 @@ export default function SystemInformationPanel({
                 </div>
                 <EmployeePicker
                   id='it-responsible'
-                  label='Ansvarlig på IT'
-                  value={draft.data.itResponsible ? [draft.data.itResponsible] : []}
-                  onChange={(contacts) => change('itResponsible', contacts[0] ?? null)}
+                  label='Ressurspersoner på IT'
+                  multiple
+                  value={getItResponsibleContacts(draft.data)}
+                  onChange={(contacts) => change('itResponsibles', contacts)}
                 />
                 <EmployeePicker
                   id='system-administrators'
@@ -345,8 +347,8 @@ export default function SystemInformationPanel({
                     contacts: info.data.systemOwner ? [info.data.systemOwner] : [],
                   },
                   {
-                    title: 'Ansvarlig på IT',
-                    contacts: info.data.itResponsible ? [info.data.itResponsible] : [],
+                    title: 'Ressurspersoner på IT',
+                    contacts: getItResponsibleContacts(info.data),
                   },
                   { title: 'Systemadministratorer', contacts: info.data.administrators },
                   { title: 'Superbrukere', contacts: info.data.superUsers },

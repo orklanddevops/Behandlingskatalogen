@@ -26,6 +26,7 @@ export interface ISystemInformationData {
   supplierIds?: string[] | null
   documents?: TQualitySystemDocument[] | null
   itResponsible?: ISystemContact | null
+  itResponsibles?: ISystemContact[] | null
   technical?: {
     technicalOperator: ISystemContact | null
     userCount: number | null
@@ -47,6 +48,9 @@ export interface ISystemInformationData {
   lastVerifiedDate: string | null
   lastVerifiedBy: string | null
 }
+
+export const getItResponsibleContacts = (data: ISystemInformationData): ISystemContact[] =>
+  data.itResponsibles ?? (data.itResponsible ? [data.itResponsible] : [])
 
 export interface ISystemInformation {
   systemCode: string
@@ -83,7 +87,7 @@ export const saveSystemInformation = async (
         emergencyUrl: info.data.emergencyUrl || '',
         emergencyPhone: info.data.emergencyPhone || '',
         notes: info.data.notes,
-        itResponsibleId: info.data.itResponsible?.id ?? '',
+        itResponsibleIds: getItResponsibleContacts(info.data).map((contact) => contact.id),
         technical: info.data.technical
           ? {
               technicalOperatorId: info.data.technical.technicalOperator?.id ?? '',

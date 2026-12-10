@@ -14,7 +14,11 @@ import { EListName, IAllCodelists } from '../../constants/codelistConstant'
 import { CodelistContext, ICodelistProps } from '../../provider/kodeverkProvider'
 import { IUserContext, UserContext } from '../../provider/userProvider'
 
-jest.mock('../../api/SystemInformationApi')
+jest.mock('../../api/SystemInformationApi', () => ({
+  ...jest.requireActual('../../api/SystemInformationApi'),
+  getSystemInformation: jest.fn(),
+  saveSystemInformation: jest.fn(),
+}))
 jest.mock('../../api/ProcessorApi')
 jest.mock('../../api/TeamApi', () => ({ getAllTeams: jest.fn(), searchResourceByName: jest.fn() }))
 
@@ -360,4 +364,49 @@ test('technical information supports several suppliers and system documents', as
       },
     ],
   })
+})
+
+test('IT resource people retain the previous single selection and allow an additional person', async () => {
+  const previous = { id: 'legacy-it', name: 'Legacy IT', email: 'legacy@example.org' }
+  jest.mocked(getSystemInformation).mockResolvedValue({
+    ...initial,
+    data: { ...initial.data, itResponsible: previous },
+  })
+  jest.mocked(saveSystemInformation).mockImplementation(async (info) => ({ ...info, version: 2 }))
+  await render()
+  await click('Rediger systemansvar')
+  await changeValue('#it-responsible', 'Kari')
+  const option = Array.from(container.querySelectorAll('[role="option"]')).find((node) =>
+    node.textContent?.includes('Kari Olsen')
+  )!
+  expect(option).toBeDefined()
+  await act(async () => option.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+  await submit()
+  expect(jest.mocked(saveSystemInformation).mock.calls[0][0].data.itResponsibles).toEqual([
+    previous,
+    { id: 'new-owner', name: 'Kari Olsen', email: 'kari@example.org' },
+  ])
+  expect(container.querySelector('a[href="mailto:legacy@example.org"]')).not.toBeNull()
+  expect(container.querySelector('a[href="mailto:kari@example.org"]')).not.toBeNull()
+})
+
+test('all IT people can be removed explicitly without restoring the legacy contact', async () => {
+  const previous = { id: 'legacy-it', name: 'Legacy IT', email: 'legacy@example.org' }
+  const second = { id: 'other-it', name: 'Other IT', email: 'other@example.org' }
+  jest.mocked(getSystemInformation).mockResolvedValue({
+    ...initial,
+    data: { ...initial.data, itResponsible: previous, itResponsibles: [previous, second] },
+  })
+  jest.mocked(saveSystemInformation).mockImplementation(async (info) => ({ ...info, version: 2 }))
+  await render()
+  await click('Rediger systemansvar')
+  for (const name of ['Legacy IT', 'Other IT']) {
+    const remove = container.querySelector(`[aria-label^="Remove ${name}"]`)!
+    expect(remove).not.toBeNull()
+    await act(async () => remove.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+  }
+  await submit()
+  expect(jest.mocked(saveSystemInformation).mock.calls[0][0].data.itResponsibles).toEqual([])
+  expect(container.querySelector('a[href="mailto:legacy@example.org"]')).toBeNull()
+  expect(container.querySelector('a[href="mailto:other@example.org"]')).toBeNull()
 })

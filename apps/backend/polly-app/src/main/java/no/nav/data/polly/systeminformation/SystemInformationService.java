@@ -64,7 +64,8 @@ public class SystemInformationService {
                 && codelists.findByListAndCode(ListName.DEPARTMENT, unit).isEmpty()) {
             throw new ValidationException("Den valgte enheten finnes ikke i kodeverket. Velg enhet på nytt.");
         }
-        var itResponsible = request.itResponsibleId() == null ? old.itResponsible() : resolveContact(request.itResponsibleId(), known);
+        var itResponsibles = resolveItResponsibles(request, old, known);
+        var itResponsible = itResponsibles.isEmpty() ? null : itResponsibles.getFirst();
         var technical = request.technical() == null ? old.technical() : new SystemInformationData.Technical(
                 resolveContact(request.technical().technicalOperatorId(), known), request.technical().userCount(), text(request.technical().criticality()));
         var economy = request.economy() == null ? old.economy() : request.economy();
@@ -95,7 +96,7 @@ public class SystemInformationService {
                 unit, text(request.supportEmail()), supportUrl, text(request.notes()),
                 request.markVerified() ? LocalDate.now(ZoneId.of("Europe/Oslo")) : old.lastVerifiedDate(),
                 request.markVerified() ? reviewer : old.lastVerifiedBy(),
-                text(request.supportPhone()), text(request.emergencyEmail()), emergencyUrl, text(request.emergencyPhone()), itResponsible, technical, economy, accessibility, supplierIds, documents));
+                text(request.supportPhone()), text(request.emergencyEmail()), emergencyUrl, text(request.emergencyPhone()), itResponsible, technical, economy, accessibility, supplierIds, documents, itResponsibles));
         return response(repository.saveAndFlush(record));
     }
 
@@ -132,7 +133,7 @@ public class SystemInformationService {
     private Map<String, Contact> knownContacts(SystemInformationData old) {
         var contacts = new LinkedHashMap<String, Contact>();
         if (old.systemOwner() != null) contacts.put(old.systemOwner().id(), old.systemOwner());
-        if (old.itResponsible() != null) contacts.put(old.itResponsible().id(), old.itResponsible());
+        old.itResponsibles().forEach(contact -> contacts.put(contact.id(), contact));
         if (old.technical() != null && old.technical().technicalOperator() != null) {
             var operator = old.technical().technicalOperator();
             contacts.put(operator.id(), operator);
@@ -140,6 +141,18 @@ public class SystemInformationService {
         old.administrators().forEach(contact -> contacts.put(contact.id(), contact));
         old.superUsers().forEach(contact -> contacts.put(contact.id(), contact));
         return contacts;
+    }
+
+    private List<Contact> resolveItResponsibles(SystemInformationRequest request, SystemInformationData old,
+            Map<String, Contact> known) {
+        if (request.itResponsibleIds() != null) return resolveContacts(request.itResponsibleIds(), known);
+        if (request.itResponsibleId() == null) return old.itResponsibles();
+        // Older clients can change the first contact without dropping the additional assignments.
+        var contacts = new ArrayList<>(old.itResponsibles());
+        if (!contacts.isEmpty()) contacts.removeFirst();
+        var first = resolveContact(request.itResponsibleId(), known);
+        if (first != null) contacts.addFirst(first);
+        return contacts.stream().distinct().toList();
     }
 
     private Contact resolveContact(String rawId, Map<String, Contact> known) {
