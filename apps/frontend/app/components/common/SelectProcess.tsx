@@ -76,7 +76,7 @@ const SelectProcess = (props: TSelectProcessProps) => {
         <div className='w-full'>
           <div className='w-full'>
             <CustomSearchSelect
-              ariaLabel='Søk etter databehandlinger'
+              ariaLabel='Søk etter behandlinger'
               placeholder=''
               inputId={inputId}
               instanceId={inputId}

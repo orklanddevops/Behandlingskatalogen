@@ -116,12 +116,12 @@ export const RequestRevisionPage = (props: IRequestRevisionPageProps) => {
       <RadioGroup
         value={formikBag.values.completedOnly}
         className='flex w-full mt-4'
-        legend='Velg kun fullførte databehandlinger'
+        legend='Velg kun fullførte behandlinger'
         onChange={(value) => formikBag.setFieldValue('completedOnly', value)}
         error={formikBag.errors.completedOnly}
       >
-        <Radio value={true}>Velg kun fullførte databehandlinger</Radio>
-        <Radio value={false}>Velg alle databehandlinger</Radio>
+        <Radio value={true}>Velg kun fullførte behandlinger</Radio>
+        <Radio value={false}>Velg alle behandlinger</Radio>
       </RadioGroup>
     )
   }
@@ -166,7 +166,7 @@ export const RequestRevisionPage = (props: IRequestRevisionPageProps) => {
             >
               <Tabs.List>
                 <Tabs.Tab value={EProcessSelection.ONE} label='Én databehandling' />
-                <Tabs.Tab value={EProcessSelection.ALL} label='Alle databehandlinger' />
+                <Tabs.Tab value={EProcessSelection.ALL} label='Alle behandlinger' />
                 <Tabs.Tab value={EProcessSelection.DEPARTMENT} label='Enhet' />
                 <Tabs.Tab value={EProcessSelection.PRODUCT_AREA} label='Område' />
               </Tabs.List>
@@ -177,7 +177,7 @@ export const RequestRevisionPage = (props: IRequestRevisionPageProps) => {
 
                     <AsyncSelect
                       className='w-full mt-1'
-                      aria-label='Søk etter databehandlinger'
+                      aria-label='Søk etter behandlinger'
                       placeholder='Søk'
                       components={{ DropdownIndicator }}
                       noOptionsMessage={({ inputValue }) => noOptionMessage(inputValue)}

@@ -42,7 +42,7 @@ export const LegalPage = () => {
           setResult({
             key: queryKey,
             processes: [],
-            error: 'Kunne ikke hente databehandlinger. Kontroller innloggingen og prøv igjen.',
+            error: 'Kunne ikke hente behandlinger. Kontroller innloggingen og prøv igjen.',
           })
       })
     return () => {
@@ -111,7 +111,7 @@ export const LegalPage = () => {
         </Alert>
       )}
       {loading ? (
-        <Loader title='Søker etter databehandlinger' className='mt-4' />
+        <Loader title='Søker etter behandlinger' className='mt-4' />
       ) : (
         !error && <ProcessTable processes={processes} />
       )}
@@ -121,9 +121,9 @@ export const LegalPage = () => {
 
 const ProcessTable = (props: { processes: IProcess[] }) => (
   <div className='flex flex-col mt-3'>
-    <Heading size='medium'> Databehandlinger ({props.processes.length})</Heading>
+    <Heading size='medium'> Behandlinger ({props.processes.length})</Heading>
     <SimpleProcessTable
-      title={'Databehandlinger' + ' (' + props.processes.length + ')'}
+      title={'Behandlinger' + ' (' + props.processes.length + ')'}
       processes={props.processes}
     />
   </div>

@@ -106,8 +106,8 @@ public class ProcessToDocx {
     private final ProcessRepository processRepository;
     private final ProcessorRepository processorRepository;
     private final CommonCodeService commonCodeService;
-    private static final String headingProcessList = "Dokumentet inneholder følgende databehandlinger (%s)";
-    private static final String headingExternalProcessList = "Dokumentet inneholder følgende ferdigstilte databehandlinger (%s)";
+    private static final String headingProcessList = "Dokumentet inneholder følgende behandlinger (%s)";
+    private static final String headingExternalProcessList = "Dokumentet inneholder følgende ferdigstilte behandlinger (%s)";
     private final NomGraphClient nomGraphClient;
 
 
@@ -117,7 +117,7 @@ public class ProcessToDocx {
         List<Codelist> allPurposes = CodelistStaticService.getCodelists(ListName.PURPOSE);
 
         allPurposes.forEach((purpose) -> {
-            String wordFileName = "Databehandlinger_for_" + purpose.getShortName().replace(' ', '_') + ".docx";
+            String wordFileName = "Behandlinger_for_" + purpose.getShortName().replace(' ', '_') + ".docx";
             byte[] document = generateDocFor(ListName.PURPOSE, purpose.getCode(), documentAccess);
 
             zipFiles.add(FileData.builder()

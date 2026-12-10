@@ -108,7 +108,7 @@ export const PurposeListPage = () => {
   return (
     <div role='main'>
       <>
-        <Heading size='xlarge'>Databehandlinger</Heading>
+        <Heading size='xlarge'>Behandlinger</Heading>
         <div className='flex w-full justify-between'>
           <div>
             <BodyShort>Velg overordnet databehandling</BodyShort>
@@ -139,7 +139,7 @@ export const PurposeListPage = () => {
                   setIsExportModalOpen(true)
                 }}
               >
-                Eksportér alle databehandlinger
+                Eksportér alle behandlinger
               </Button>
             )}
 
@@ -157,7 +157,7 @@ export const PurposeListPage = () => {
                   setShowCreateProcessModal(true)
                 }}
               >
-                Opprett ny databehandling
+                Opprett ny behandling
               </Button>
             )}
           </div>
@@ -168,7 +168,7 @@ export const PurposeListPage = () => {
         <ModalProcess
           key={createProcessModalKey}
           codelistUtils={codelistUtils}
-          title='Opprett ny databehandling'
+          title='Opprett ny behandling'
           onClose={() => {
             setErrorProcessModal(null)
             setShowCreateProcessModal(false)

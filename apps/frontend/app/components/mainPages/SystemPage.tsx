@@ -24,7 +24,7 @@ export const SystemPage = () => {
 
           <Tabs value={activeTab} onChange={setActiveTab}>
             <Tabs.List>
-              <Tabs.Tab value='behandlinger' label='Databehandlinger' />
+              <Tabs.Tab value='behandlinger' label='Behandlinger' />
               <Tabs.Tab value='opplysningstyper' label='Opplysningstyper' />
               {(Object.keys(sectionTitles) as TSystemSection[]).map((section) => (
                 <Tabs.Tab key={section} value={section} label={sectionTitles[section]} />

@@ -51,7 +51,7 @@ const DpProcessPage = () => {
   return (
     <>
       <div className='flex justify-between mb-4'>
-        <Heading size='large'>Databehandlinger hvor Orkland kommune er databehandler</Heading>
+        <Heading size='large'>Behandlinger hvor Orkland kommune er databehandler</Heading>
         <div>
           {user.canWrite() /*!env.disableDpProcess &&*/ && (
             <Button
@@ -67,7 +67,7 @@ const DpProcessPage = () => {
                 setShowModal(true)
               }}
             >
-              Opprett ny databehandling
+              Opprett ny behandling
             </Button>
           )}
         </div>

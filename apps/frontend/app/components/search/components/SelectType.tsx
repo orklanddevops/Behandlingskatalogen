@@ -23,7 +23,7 @@ export const SelectType = (props: IProps) => {
           {SmallRadio('all', 'Alle')}
           {SmallRadio('informationType', 'Opplysningstype')}
           {SmallRadio('purpose', 'Formål')}
-          {SmallRadio('process', 'Databehandlinger')}
+          {SmallRadio('process', 'Behandlinger')}
           {SmallRadio('dpprocess', 'Orkland kommune som databehandler')}
           {SmallRadio('team', 'Team')}
           {SmallRadio('seksjon', 'Avdeling')}

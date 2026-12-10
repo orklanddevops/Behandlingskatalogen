@@ -38,7 +38,7 @@ const ThirdPartiesDpProcessTable = ({ dpProcesses }: TTableDpProcessType) => {
 
   return (
     <Table
-      emptyText='Ingen databehandlinger'
+      emptyText='Ingen behandlinger'
       headers={
         <>
           <HeadCell title='Navn' column={'name'} tableState={[table, sortColumn]} />

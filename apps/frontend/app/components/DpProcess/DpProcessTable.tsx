@@ -20,7 +20,7 @@ const DpProcessTable = (props: TDpProcessTableProps) => {
   return (
     <>
       <Table
-        emptyText='Ingen databehandlinger'
+        emptyText='Ingen behandlinger'
         headers={
           <>
             <HeadCell title='Databehandling' column='name' tableState={[table, sortColumn]} />

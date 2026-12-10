@@ -216,7 +216,7 @@ const AccordionDisclosure = (props: TAccordionDisclosureProps) => {
                               text={selectedDisclosure?.description}
                             />
 
-                            <DataText label='Relaterte databehandlinger'>
+                            <DataText label='Relaterte behandlinger'>
                               <div className='mt-2'>
                                 {LinkListProcess(
                                   selectedDisclosure?.processes ? selectedDisclosure?.processes : []

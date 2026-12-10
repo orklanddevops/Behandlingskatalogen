@@ -207,7 +207,7 @@ export const DisclosureListPage = () => {
                 tableState={[table, sortColumn]}
               />
               <HeadCell
-                title='Relaterte databehandlinger'
+                title='Relaterte behandlinger'
                 column='processes'
                 tableState={[table, sortColumn]}
               />

@@ -8,7 +8,7 @@ const SideBar = ({ themeMode }: { themeMode: TThemeMode }) => (
       <div className='min-h-0 flex-1 overflow-y-auto px-3 pt-6'>
         <NavItem
           to='/process'
-          text='Databehandlinger'
+          text='Behandlinger'
           tooltip='En aktivitet du gjør på personopplysninger for å oppnå et formål. For eksempel saksbehandling av kommunale tjenester.'
         />
         <NavItem to='/dpprocess' text='Orkland kommune som databehandler' />
@@ -46,7 +46,7 @@ const SideBar = ({ themeMode }: { themeMode: TThemeMode }) => (
         <NavItem
           to='/dashboard'
           text='Dashboard'
-          tooltip='Oversikt og statistikk over databehandlinger i databehandlingskatalogen.'
+          tooltip='Oversikt og statistikk over behandlinger i databehandlingskatalogen.'
         />
         <NavItem to='/organisasjon' text='Organisasjonsstruktur' />
         <NavItem to='/veileder' text='Veileder' />

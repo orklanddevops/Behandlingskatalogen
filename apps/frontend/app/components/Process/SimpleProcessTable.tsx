@@ -144,7 +144,7 @@ export const SimpleProcessTable = (props: IProps) => {
           {sortedData.length === 0 ? (
             <Table.Row>
               <Table.DataCell colSpan={showCommonExternalProcessResponsible ? 6 : 5}>
-                Ingen databehandlinger
+                Ingen behandlinger
               </Table.DataCell>
             </Table.Row>
           ) : (

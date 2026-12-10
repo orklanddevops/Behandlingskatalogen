@@ -19,7 +19,7 @@ export default function Veileder() {
         </Heading>
         <List as='ol'>
           <List.Item>
-            Velg Databehandlinger i menyen for å finne eller opprette en databehandling.
+            Velg Behandlinger i menyen for å finne eller opprette en databehandling.
           </List.Item>
           <List.Item>
             Beskriv formål, ansvar, opplysningstyper, systemer og behandlingsgrunnlag.
