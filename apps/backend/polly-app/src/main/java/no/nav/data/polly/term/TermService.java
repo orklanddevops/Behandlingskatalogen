@@ -10,4 +10,6 @@ public interface TermService {
     List<PollyTerm> searchTerms(String searchString);
 
     Optional<PollyTerm> getTerm(String termId);
+
+    default boolean isSelectable(String termId) { return getTerm(termId).isPresent(); }
 }

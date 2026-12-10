@@ -66,6 +66,35 @@ class SystemInformationSecurityTest {
         }
     }
 
+
+    @Test
+    void conceptCatalogRequiresLoginAndWritersAndValidatesMetadata() throws Exception {
+        try (var context = new AnnotationConfigWebApplicationContext()) {
+            context.setServletContext(new MockServletContext());
+            context.register(TestConfig.class);
+            context.refresh();
+            var mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(context.getBean(FilterChainProxy.class)).build();
+            assertThat(mvc.perform(get("/concepts")).andReturn().getResponse().getStatus()).isIn(401, 403);
+            assertThat(mvc.perform(get("/term/search/name")).andReturn().getResponse().getStatus()).isIn(401, 403);
+            assertThat(mvc.perform(get("/concepts").header("Test-Role", "READ")).andReturn().getResponse().getStatus()).isEqualTo(200);
+            String request = """
+                    {"data":{"name":"Begrep","definition":"Definisjon","relations":[],"status":"DRAFT"}}
+                    """;
+            assertThat(mvc.perform(post("/concepts").header("Test-Role", "READ").contentType(MediaType.APPLICATION_JSON).content(request))
+                    .andReturn().getResponse().getStatus()).isEqualTo(403);
+            for (String role : new String[]{"WRITE", "SUPER", "ADMIN"}) {
+                assertThat(mvc.perform(post("/concepts").header("Test-Role", role).contentType(MediaType.APPLICATION_JSON).content(request))
+                        .andReturn().getResponse().getStatus()).isEqualTo(201);
+                assertThat(mvc.perform(put("/concepts/65baf342-406b-4ea9-8c45-08c71ed526e2").header("Test-Role", role).contentType(MediaType.APPLICATION_JSON).content(request))
+                        .andReturn().getResponse().getStatus()).isEqualTo(200);
+            }
+            assertThat(mvc.perform(post("/concepts").header("Test-Role", "WRITE").contentType(MediaType.APPLICATION_JSON).content("{ }"))
+                    .andReturn().getResponse().getStatus()).isEqualTo(400);
+            assertThat(mvc.perform(post("/concepts").header("Test-Role", "WRITE").contentType(MediaType.APPLICATION_JSON)
+                    .content(request.replace("Definisjon", ""))).andReturn().getResponse().getStatus()).isEqualTo(400);
+        }
+    }
+
     @org.springframework.web.bind.annotation.RestController
     static class CrudProbe {
         @org.springframework.web.bind.annotation.RequestMapping(value = {"/process", "/policy", "/document", "/informationtype", "/processor", "/dpprocess", "/disclosure"},
@@ -95,6 +124,12 @@ class SystemInformationSecurityTest {
                 return null;
             }).when(filter).doFilter(any(ServletRequest.class), any(ServletResponse.class), any(FilterChain.class));
             return filter;
+        }
+        @Bean no.nav.data.polly.term.local.ConceptService conceptService() {
+            return mock(no.nav.data.polly.term.local.ConceptService.class);
+        }
+        @Bean no.nav.data.polly.term.local.ConceptController conceptController(no.nav.data.polly.term.local.ConceptService service) {
+            return new no.nav.data.polly.term.local.ConceptController(service);
         }
         @Bean CrudProbe crudProbe() { return new CrudProbe(); }
         @Bean SystemInformationService service() { return mock(SystemInformationService.class); }

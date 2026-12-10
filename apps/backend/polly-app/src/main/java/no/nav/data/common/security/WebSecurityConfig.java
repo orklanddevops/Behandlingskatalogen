@@ -53,6 +53,12 @@ public class WebSecurityConfig {
             return http.build();
         }
 
+        // The internal concept catalog, including drafts and ownership, requires sign-in.
+        http.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.OPTIONS, "/concepts", "/concepts/**", "/term/**").permitAll());
+        http.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.GET, "/concepts", "/concepts/**", "/term/**").authenticated());
+        http.authorizeHttpRequests(auth -> auth.requestMatchers("/concepts", "/concepts/**")
+                .hasAnyRole(AppRole.WRITE.name(), AppRole.SUPER.name(), AppRole.ADMIN.name()));
+
         // Responsibility records contain employee contact details and require an employee session.
         http.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.OPTIONS, "/system-information/**").permitAll());
         http.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.GET, "/system-information/**").authenticated());

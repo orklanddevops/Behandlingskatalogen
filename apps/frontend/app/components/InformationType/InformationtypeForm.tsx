@@ -371,6 +371,9 @@ const InformationtypeForm = ({ formInitialValues, submit }: TFormProps) => {
                       <div>
                         <div className='mb-2 self-center'>
                           <Label>Begrepsdefinisjon (oppslag i Begrepskatalogen)</Label>
+                          <p className='mt-1'>
+                            Søk med minst tre tegn. Bare godkjente begreper kan velges.
+                          </p>
                         </div>
                         <CustomSearchSelect
                           ariaLabel='Søk etter begrep'

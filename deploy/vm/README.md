@@ -232,7 +232,8 @@ refuses tracked local changes. No command resets local work or deletes the datab
   in the NAV Kodeverk format. The Azure Functions deployment is not required.
   The bundled data currently includes Norway only.
 
-Team catalogue, term catalogue, and NAV NOM organisation integrations are disabled for this VM.
+The external NAV team catalogue, term catalogue, and NAV NOM integrations are disabled for this VM.
+The term lookup uses the internal database-backed [concept catalog](../../docs/internal-concept-catalog.md).
 Local organisation lists are managed under Admin → Kodeverk; see [local organisation lists](local-organisation.md). Stored organisation IDs remain available as fallback labels in exports.
 Other NAV integrations/links can still require NAV access. The backend currently
 retrieves Microsoft's OIDC discovery metadata during startup even with local

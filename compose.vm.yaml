@@ -49,6 +49,7 @@ services:
       APP_NAME: polly-vm
       APP_SCOPE_KODEVERK: local
       CLIENT_ETTERLEVELSE_ENABLED: "false"
+      # false selects the internal database-backed concept catalog.
       CLIENT_TERM_CATALOG_ENABLED: "false"
       CLIENT_ENTRA_DIRECTORY_ENABLED: ${ENTRA_DIRECTORY_ENABLED:-false}
       CLIENT_ENTRA_DIRECTORY_GROUP_IDS: ${ENTRA_DIRECTORY_GROUP_IDS:-526beb77-dc8d-4b5a-a7f7-7b6f504fd71b}

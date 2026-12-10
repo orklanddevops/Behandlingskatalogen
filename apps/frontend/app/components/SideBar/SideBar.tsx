@@ -37,6 +37,11 @@ const SideBar = ({ themeMode }: { themeMode: TThemeMode }) => (
           text='Systemer'
           tooltip='Applikasjoner og fagsystemer som brukes i kommunens tjenester.'
         />
+        <NavItem
+          to='/begreper'
+          text='Begrepskatalog'
+          tooltip='Definisjoner, forklaringer og sammenhenger mellom kommunens begreper.'
+        />
         <NavItem to='/processor' text='Databehandlere og leverandører' />
         <NavItem
           to='/dashboard'

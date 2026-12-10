@@ -60,8 +60,8 @@ public class InformationTypeRequestValidator extends RequestValidator<Informatio
     }
 
     private void validateTerm(InformationTypeRequest request, String existingTermId, List<ValidationError> validationErrors) {
-        if (request.getTerm() != null && !Objects.equals(request.getTerm(), existingTermId) && termService.getTerm(request.getTerm()).isEmpty()) {
-            validationErrors.add(new ValidationError(request.getReference(), "termDoesNotExist", String.format("The Term %s doesnt exist", request.getTerm())));
+        if (request.getTerm() != null && !Objects.equals(request.getTerm(), existingTermId) && !termService.isSelectable(request.getTerm())) {
+            validationErrors.add(new ValidationError(request.getReference(), "termDoesNotExist", "Velg et godkjent begrep fra begrepskatalogen."));
         }
     }
 

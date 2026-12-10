@@ -6,7 +6,6 @@ import no.nav.data.polly.informationtype.domain.InformationType;
 import no.nav.data.polly.informationtype.dto.InformationTypeRequest;
 import no.nav.data.polly.informationtype.dto.InformationTypeRequestValidator;
 import no.nav.data.polly.term.TermService;
-import no.nav.data.polly.term.domain.PollyTerm;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,7 +39,7 @@ class InformationTypeRequestValidatorTest {
     @BeforeEach
     void setUp() {
         CodelistStub.initializeCodelist();
-        lenient().when(termService.getTerm("term")).thenReturn(Optional.of(new PollyTerm()));
+        lenient().when(termService.isSelectable("term")).thenReturn(true);
     }
 
     @Test
@@ -139,7 +138,19 @@ class InformationTypeRequestValidatorTest {
         InformationTypeRequest request = createValidInformationTypeRequest("name");
         request.setTerm("invalidterm");
         Exception exception = assertThrows(ValidationException.class, () -> requestValidator.validateRequest(List.of(request), false));
-        assertThat(exception).hasMessageContaining("Request:1 -- termDoesNotExist -- The Term invalidterm doesnt exist");
+        assertThat(exception).hasMessageContaining("Request:1 -- termDoesNotExist -- Velg et godkjent begrep fra begrepskatalogen.");
+    }
+
+    @Test
+    void rejectsANewUnapprovedTermButPreservesAnExistingRetiredReference() {
+        var request = createValidInformationTypeRequest("name");
+        when(termService.isSelectable("term")).thenReturn(false);
+        assertThrows(ValidationException.class, () -> requestValidator.validateRequest(List.of(request), false));
+        var existing = new InformationType().convertNewFromRequest(request);
+        var update = createValidInformationTypeRequest("name");
+        update.setId(existing.getId().toString());
+        when(informationTypeRepository.findById(existing.getId())).thenReturn(Optional.of(existing));
+        org.junit.jupiter.api.Assertions.assertDoesNotThrow(() -> requestValidator.validateRequest(List.of(update), true));
     }
 
     private InformationTypeRequest createValidInformationTypeUpdateRequest() {

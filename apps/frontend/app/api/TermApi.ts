@@ -5,12 +5,15 @@ import { IPageResponse, ITerm } from '../constants'
 import { env } from '../util/env'
 
 export const getTerm = async (termId: string) => {
-  return (await axios.get<ITerm>(`${env.pollyBaseUrl}/term/${termId}`)).data
+  return (await axios.get<ITerm>(`${env.pollyBaseUrl}/term/${encodeURIComponent(termId)}`)).data
 }
 
 const searchTerm = async (termSearch: string) => {
-  return (await axios.get<IPageResponse<ITerm>>(`${env.pollyBaseUrl}/term/search/${termSearch}`))
-    .data
+  return (
+    await axios.get<IPageResponse<ITerm>>(
+      `${env.pollyBaseUrl}/term/search/${encodeURIComponent(termSearch)}`
+    )
+  ).data
 }
 
 export const mapTermToOption = (term: ITerm) => ({
