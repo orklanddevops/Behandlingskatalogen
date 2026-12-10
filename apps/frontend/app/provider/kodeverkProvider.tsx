@@ -249,16 +249,21 @@ export const CodelistProvider: FunctionComponent<TProps> = ({ children }) => {
 
   const makeIdLabelForAllCodeLists = (): IMakeIdLabelForAllCodeListsProps[] => {
     const labels: Record<string, string> = {
-      DEPARTMENT: 'ENHET',
-      SEKSJON: 'AVDELING',
-      SUB_DEPARTMENT: 'UNDER_AVDELING',
-      TEAM: 'TEAM',
       PURPOSE: 'Overordnede behandlinger',
-      CATEGORY: 'Opplysningstyper kategorier',
-      DATA_ACCESS_CLASS: 'Datatilgangsklasse',
       INFORMASJONSIKKERHET_CATEGORY: 'Avtaletyper',
+      CATEGORY: 'Opplysningstyper kategorier',
+      THIRD_PARTY: 'THIRD_PARTY',
+      SENSITIVITY: 'SENSITIVITY',
+      NATIONAL_LAW: 'Nasjonalt lovverk',
       SUBJECT_CATEGORY: 'Personkategorier',
+      GDPR_ARTICLE: 'Behandlingsgrunnlag',
+      DEPARTMENT: 'Organisasjonens enheter',
+      SEKSJON: 'Avdelinger',
+      SUB_DEPARTMENT: 'Under-avdelinger',
+      TEAM: 'TEAM',
+      SYSTEM: 'Datasystemer og applikasjoner',
       TRANSFER_GROUNDS_OUTSIDE_EU: 'Overføringsgrunnlag utenfor EU',
+      DATA_ACCESS_CLASS: 'Datatilgangsklasser',
     }
     return Object.keys(EListName).map((key: string) => ({ id: key, label: labels[key] || key }))
   }
