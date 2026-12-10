@@ -92,7 +92,7 @@ const normalizeErrorPath = (path: string): string => path.replace(/\[\d+\]/g, ''
 
 const errorSummaryFieldLabels: Record<string, string> = {
   name: 'Navn',
-  purposes: 'Overordnet databehandling',
+  purposes: 'Overordnet behandlingsaktivitet',
   description: 'Formål med databehandlingen',
   additionalDescription: 'Ytterligere beskrivelse',
   'dpia.processImplemented': 'Er databehandlingen innført i Orkland kommune?',
@@ -228,7 +228,7 @@ const ModalProcess = ({
 
                   <CustomizedModalBlock>
                     <ModalLabel
-                      label='Overordnet databehandling'
+                      label='Overordnet behandlingsaktivitet'
                       tooltip='Et kort navn som beskriver hva databehandlingen går ut på. Eksempel: Saksbehandling, håndtere brukerhenvendelser eller rekruttering.'
                     />
                     <FieldPurpose formikBag={formikBag} codelistUtils={codelistUtils} />

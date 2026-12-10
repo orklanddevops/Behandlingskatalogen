@@ -33,7 +33,7 @@ const FieldPurpose = (props: {
           <Select
             className='w-full'
             id='purposes'
-            label='Velg overordnet databehandling'
+            label='Velg overordnet behandlingsaktivitet'
             hideLabel
             value={selectedValue}
             error={showError ? purposesError : undefined}
@@ -44,7 +44,7 @@ const FieldPurpose = (props: {
               arrayHelpers.form.setFieldTouched('purposes[0]', true, false)
             }}
           >
-            <option value=''>Velg overordnet databehandling</option>
+            <option value=''>Velg overordnet behandlingsaktivitet</option>
             {codelistUtils.getParsedOptions(EListName.PURPOSE).map((codeList, index) => (
               <option key={index + '_' + codeList.id} value={codeList.id}>
                 {codeList.label}

@@ -111,7 +111,7 @@ export const PurposeListPage = () => {
         <Heading size='xlarge'>Behandlinger</Heading>
         <div className='flex w-full justify-between'>
           <div>
-            <BodyShort>Velg overordnet databehandling</BodyShort>
+            <BodyShort>Velg overordnet behandlingsaktivitet</BodyShort>
           </div>
 
           <div className='mt-auto flex flex-wrap items-center gap-y-3'>

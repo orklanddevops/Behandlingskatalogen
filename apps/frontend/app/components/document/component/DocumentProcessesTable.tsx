@@ -57,7 +57,7 @@ const DocumentProcessesTable = (props: TDocumentProcessesProps) => {
         headers={
           <>
             <HeadCell
-              title='Overordnet databehandling'
+              title='Overordnet behandlingsaktivitet'
               column='purposes'
               tableState={[table, sortColumn]}
             />
