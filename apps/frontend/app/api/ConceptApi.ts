@@ -84,3 +84,15 @@ export const saveConcept = async (concept: IConcept): Promise<IConcept> => {
       : await axios.post<IConcept>(`${env.pollyBaseUrl}/concepts`, request)
   ).data
 }
+
+export const getConceptSuggestions = async (
+  query: string,
+  field: 'NAME' | 'DOMAIN',
+  status: TConceptStatus | '' = '',
+  domain = ''
+): Promise<string[]> =>
+  (
+    await axios.get<string[]>(`${env.pollyBaseUrl}/concepts/suggestions`, {
+      params: { query, field, status: status || undefined, domain },
+    })
+  ).data

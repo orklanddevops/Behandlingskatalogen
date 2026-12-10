@@ -22,6 +22,13 @@ public class ConceptController {
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
         return service.search(query, status, domain, page, size);
     }
+    @GetMapping("/suggestions")
+    public java.util.List<String> suggest(@RequestParam String query,
+            @RequestParam(defaultValue = "NAME") ConceptSuggestionField field,
+            @RequestParam(required = false) ConceptData.Status status,
+            @RequestParam(defaultValue = "") String domain) {
+        return service.suggest(query, field, status, domain);
+    }
     @GetMapping("/{id}")
     public ConceptResponse get(@PathVariable UUID id) { return service.get(id); }
     @PostMapping

@@ -3,11 +3,12 @@
 import { ShieldIcon } from '@navikt/aksel-icons'
 import { BodyLong } from '@navikt/ds-react'
 import { useEffect, useState } from 'react'
+import { getConcept } from '@/api/ConceptApi'
 import { EListName, ICode } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
 import { theme } from '@/util/theme'
 import { getTerm, mapTermToOption } from '../../../api/GetAllApi'
-import { IInformationType, ITerm } from '../../../constants'
+import { IInformationType } from '../../../constants'
 import { DotTags } from '../../common/DotTag'
 import { Markdown } from '../../common/Markdown'
 import RouteLink, { urlForObject } from '../../common/RouteLink'
@@ -23,24 +24,39 @@ interface IDescriptionDataProps {
 
 const DescriptionData = (props: IDescriptionDataProps) => {
   const { termId, description, keywords } = props
-  const [term, setTerm] = useState(termId)
-  const [termError, setTermError] = useState(false)
+  const [term, setTerm] = useState<{
+    id: string
+    label: string
+    href?: string
+    error?: boolean
+  } | null>(null)
 
   useEffect(() => {
-    ;(async () => {
-      if (termId) {
-        try {
-          const termResponse: ITerm = await getTerm(termId)
-          setTerm(mapTermToOption(termResponse).label)
-        } catch (error: any) {
-          console.error('couldnt find term', error)
-          setTermError(true)
-        }
-      } else {
-        setTerm('')
-      }
-    })()
+    if (!termId) return
+    let active = true
+    Promise.all([
+      getTerm(termId),
+      // Only link IDs that resolve in the internal catalog; older external references remain readable.
+      getConcept(termId).catch(() => null),
+    ])
+      .then(([termResponse, concept]) => {
+        if (!active) return
+        setTerm({
+          id: termId,
+          label: mapTermToOption(termResponse).label,
+          href: concept ? `/begreper/${encodeURIComponent(concept.id)}` : undefined,
+        })
+      })
+      .catch(() => {
+        if (active) setTerm({ id: termId, label: termId, error: true })
+      })
+    return () => {
+      active = false
+    }
   }, [termId])
+
+  const currentTerm = term?.id === termId ? term : null
+  const termLabel = currentTerm?.label || termId || 'Ingen begrepsdefinisjon oppgitt'
 
   return (
     <div className='flex flex-col' style={{ gap: theme.sizing.scale800 }}>
@@ -48,8 +64,14 @@ const DescriptionData = (props: IDescriptionDataProps) => {
         <div className='flex' />
         <TextWithLabel
           label='Begrepsdefinisjon'
-          text={term || 'Ingen begrepsdefinisjon oppgitt'}
-          error={termError ? 'Kunne ikke finne begrepsdefinisjon' : undefined}
+          text={
+            currentTerm?.href ? (
+              <RouteLink href={currentTerm.href}>{termLabel}</RouteLink>
+            ) : (
+              termLabel
+            )
+          }
+          error={currentTerm?.error ? 'Kunne ikke finne begrepsdefinisjon' : undefined}
         />
       </div>
       <div>

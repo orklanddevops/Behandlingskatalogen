@@ -1,10 +1,17 @@
 'use client'
 
-import { Alert, BodyShort, Button, Heading, Loader, Select, TextField } from '@navikt/ds-react'
-import { FormEvent, useContext, useEffect, useState } from 'react'
-import { IConcept, TConceptStatus, conceptStatuses, searchConcepts } from '@/api/ConceptApi'
+import { Alert, BodyShort, Button, Heading, Loader, Select } from '@navikt/ds-react'
+import { FormEvent, useCallback, useContext, useEffect, useState } from 'react'
+import {
+  IConcept,
+  TConceptStatus,
+  conceptStatuses,
+  getConceptSuggestions,
+  searchConcepts,
+} from '@/api/ConceptApi'
 import { UserContext } from '@/provider/userProvider'
 import RouteLink from '../common/RouteLink'
+import ConceptAutocomplete from './ConceptAutocomplete'
 
 export default function ConceptList() {
   const user = useContext(UserContext)
@@ -46,6 +53,15 @@ export default function ConceptList() {
     }
   }, [loaded, loggedIn, search])
 
+  const suggestNames = useCallback(
+    (value: string) => getConceptSuggestions(value, 'NAME', status, domain.trim()),
+    [status, domain]
+  )
+  const suggestDomains = useCallback(
+    (value: string) => getConceptSuggestions(value, 'DOMAIN', status),
+    [status]
+  )
+
   const submit = (event: FormEvent) => {
     event.preventDefault()
     setLoading(true)
@@ -81,19 +97,21 @@ export default function ConceptList() {
         className='flex flex-wrap items-end gap-4'
         aria-label='Søk i begrepskatalogen'
       >
-        <TextField
+        <ConceptAutocomplete
           label='Søk etter begrep'
-          description='Søk i navn, definisjon og øvrig tekst.'
+          description='Søk i navn, definisjon og øvrig tekst. Forslag etter tre tegn.'
           value={query}
-          maxLength={250}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={setQuery}
+          loadSuggestions={suggestNames}
+          contextKey={JSON.stringify([status, domain.trim()])}
         />
-        <TextField
+        <ConceptAutocomplete
           label='Fagområde'
-          description='Hele navnet på fagområdet.'
+          description='Velg et forslag etter tre tegn, eller skriv hele navnet.'
           value={domain}
-          maxLength={250}
-          onChange={(event) => setDomain(event.target.value)}
+          onChange={setDomain}
+          loadSuggestions={suggestDomains}
+          contextKey={status}
         />
         <Select
           label='Begrepsstatus'

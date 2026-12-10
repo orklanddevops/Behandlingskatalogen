@@ -124,6 +124,31 @@ class ConceptPersistenceTest {
         }
     }
 
+
+    @Test void suggestionsAreDistinctBoundedAndSearchAllMatchingConcepts() {
+        for (int index = 0; index < 13; index++) {
+            var entity = fixture();
+            try (var session = factory.openSession()) {
+                var transaction = session.beginTransaction();
+                var stored = session.find(Concept.class, entity.getId());
+                var old = stored.getData();
+                stored.setData(new ConceptData(" Forslag " + index + " ", old.definition(), old.explanation(),
+                        old.examples(), old.sources(), old.relations(), old.lastRevised(), "Helse", old.owner(),
+                        index == 12 ? ConceptData.Status.DEPRECATED : ConceptData.Status.APPROVED));
+                transaction.commit();
+            }
+        }
+        try (var session = factory.openSession()) {
+            var repository = new JpaRepositoryFactory(session).getRepository(ConceptRepository.class);
+            assertThat(repository.suggest("name", "%forslag%", "APPROVED", "helse")).hasSize(10)
+                    .doesNotContain("Forslag 12").allMatch(value -> value.equals(value.trim()));
+            assertThat(repository.suggest("domain", "%hel%", "APPROVED", "")).containsExactly("Helse");
+            assertThat(repository.suggest("name", "%forslag 12%", "APPROVED", "")).isEmpty();
+            assertThat(repository.suggest("name", "%forslag 12%", "DEPRECATED", "")).containsExactly("Forslag 12");
+            assertThat(repository.suggest("name", ConceptService.pattern("forslag%"), "", "")).isEmpty();
+        }
+    }
+
     private void executeRelationMigration() throws Exception {
         try (var connection = DriverManager.getConnection(System.getenv("BK_CONCEPT_TEST_DB"), "bk_test", "");
              var statement = connection.createStatement();

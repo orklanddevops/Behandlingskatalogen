@@ -46,12 +46,22 @@ Den tidligere eksterne NAV-integrasjonen beholdes når
 `client.term-catalog.enabled=true`. Dette aktiverer ikke lokal søking fra
 opplysningstypefeltet; bruk false for den interne katalogen.
 
+## Søkeforslag
+
+Feltene «Søk etter begrep» og «Fagområde» foreslår eksisterende navn etter tre
+tegn, med 300 ms pause etter siste tastetrykk og inntil ti ulike forslag.
+Bruk piltaster og Enter, eller mus, for å velge. Escape lukker listen.
+Fritekst og Søk-knappen fungerer også uten forslag. Valgt status avgrenser begge
+forslagslistene; valgt fagområde avgrenser begrepsforslagene.
+Fagområdeforslag hentes fra hele katalogen, ikke bare den viste resultatsiden.
+
 ## API
 
 - `GET /concepts?query=ord&status=APPROVED&domain=Helse&page=0&size=20`
   søker i navn, definisjon, forklaring, eksempler, kilder, fagområde og eier.
   Tomt søk lister begreper. Status er valgfri; fagområde filtreres på hele navnet,
   uten forskjell på store og små bokstaver. Maks 100 treff per side.
+- `GET /concepts/suggestions?query=hel&field=DOMAIN&status=APPROVED` gir inntil ti ulike forslag. field er NAME (standard) eller DOMAIN. Minst tre tegn kreves; kortere søk gir tom liste.
 - `GET /concepts/{id}` henter alle metadata.
 - `POST /concepts` oppretter et begrep med `{"version":null,"data":{...}}`.
 - `PUT /concepts/{id}` erstatter metadata; send sist hentede `version`.

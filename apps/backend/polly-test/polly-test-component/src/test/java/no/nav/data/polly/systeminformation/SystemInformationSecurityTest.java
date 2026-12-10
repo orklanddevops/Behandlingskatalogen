@@ -77,6 +77,9 @@ class SystemInformationSecurityTest {
             assertThat(mvc.perform(get("/concepts")).andReturn().getResponse().getStatus()).isIn(401, 403);
             assertThat(mvc.perform(get("/term/search/name")).andReturn().getResponse().getStatus()).isIn(401, 403);
             assertThat(mvc.perform(get("/concepts").header("Test-Role", "READ")).andReturn().getResponse().getStatus()).isEqualTo(200);
+            assertThat(mvc.perform(get("/concepts/suggestions").param("query", "hel")).andReturn().getResponse().getStatus()).isIn(401, 403);
+            assertThat(mvc.perform(get("/concepts/suggestions").param("query", "hel").param("field", "DOMAIN")
+                    .header("Test-Role", "READ")).andReturn().getResponse().getStatus()).isEqualTo(200);
             String request = """
                     {"data":{"name":"Begrep","definition":"Definisjon","relations":[],"status":"DRAFT"}}
                     """;

@@ -32,6 +32,16 @@ public class ConceptService {
                 text(domain).toLowerCase(Locale.ROOT), PageRequest.of(page, size)).map(ConceptResponse::from));
     }
 
+    public List<String> suggest(String query, ConceptSuggestionField field, ConceptData.Status status, String domain) {
+        if (text(query).length() > 250 || text(domain).length() > 250) {
+            throw new ValidationException("Bruk inntil 250 tegn i søkefeltene.");
+        }
+        if (text(query).length() < 3) return List.of();
+        return repository.suggest(field == ConceptSuggestionField.DOMAIN ? "domain" : "name", pattern(query),
+                status == null ? "" : status.name(),
+                field == ConceptSuggestionField.DOMAIN ? "" : text(domain).toLowerCase(Locale.ROOT));
+    }
+
     public ConceptResponse get(UUID id) { return ConceptResponse.from(find(id)); }
 
     @Transactional

@@ -17,6 +17,16 @@ public interface ConceptRepository extends JpaRepository<Concept, UUID> {
     @Query("select concept from Concept concept where concept.id in :ids order by concept.id")
     List<Concept> lockRelations(@Param("ids") Collection<UUID> ids);
 
+    @Query(value = """
+            select distinct btrim(DATA ->> :field) as suggestion from LOCAL_CONCEPT
+            where lower(btrim(DATA ->> :field)) like :query escape '!'
+              and (:status = '' or DATA ->> 'status' = :status)
+              and (:domain = '' or lower(DATA ->> 'domain') = :domain)
+            order by suggestion limit 10
+            """, nativeQuery = true)
+    List<String> suggest(@Param("field") String field, @Param("query") String query,
+                         @Param("status") String status, @Param("domain") String domain);
+
     String FILTER = """
             from LOCAL_CONCEPT where
             lower(concat_ws(' ', DATA ->> 'name', DATA ->> 'definition', DATA ->> 'explanation',

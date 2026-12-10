@@ -151,6 +151,19 @@ class ConceptServiceTest {
         verify(repository, never()).save(same(second));
     }
 
+
+    @Test void suggestionsRequireThreeCharactersAndUseTheSelectedStatusAndField() {
+        assertThat(service.suggest("he", ConceptSuggestionField.DOMAIN, null, "")).isEmpty();
+        verify(repository, never()).suggest(anyString(), anyString(), anyString(), anyString());
+        when(repository.suggest("domain", "%hel%", "APPROVED", "")).thenReturn(List.of("Helse"));
+        assertThat(service.suggest(" Hel ", ConceptSuggestionField.DOMAIN, ConceptData.Status.APPROVED, "hel"))
+                .containsExactly("Helse");
+        service.suggest("Ans%", ConceptSuggestionField.NAME, ConceptData.Status.DRAFT, " Helse ");
+        verify(repository).suggest("name", "%ans!%%", "DRAFT", "helse");
+        assertThatThrownBy(() -> service.suggest("a".repeat(251), ConceptSuggestionField.NAME, null, ""))
+                .isInstanceOf(ValidationException.class);
+    }
+
     static Concept entity(UUID id, ConceptData.Status status) {
         var entity = new Concept();
         entity.setId(id);
