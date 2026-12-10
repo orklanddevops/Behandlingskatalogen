@@ -253,6 +253,12 @@ export const CodelistProvider: FunctionComponent<TProps> = ({ children }) => {
       SEKSJON: 'AVDELING',
       SUB_DEPARTMENT: 'UNDER_AVDELING',
       TEAM: 'TEAM',
+      PURPOSE: 'Overordnede behandlinger',
+      CATEGORY: 'Opplysningstyper kategorier',
+      DATA_ACCESS_CLASS: 'Datatilgangsklasse',
+      INFORMASJONSIKKERHET_CATEGORY: 'Avtaletyper',
+      SUBJECT_CATEGORY: 'Personkategorier',
+      TRANSFER_GROUNDS_OUTSIDE_EU: 'Overføringsgrunnlag utenfor EU',
     }
     return Object.keys(EListName).map((key: string) => ({ id: key, label: labels[key] || key }))
   }
