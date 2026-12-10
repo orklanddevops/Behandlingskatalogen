@@ -260,7 +260,7 @@ export const CodelistProvider: FunctionComponent<TProps> = ({ children }) => {
       DEPARTMENT: 'Organisasjonens enheter',
       SEKSJON: 'Avdelinger',
       SUB_DEPARTMENT: 'Under-avdelinger',
-      TEAM: 'TEAM',
+      TEAM: 'Team eller arbeidsgrupper',
       SYSTEM: 'Datasystemer og applikasjoner',
       TRANSFER_GROUNDS_OUTSIDE_EU: 'Overføringsgrunnlag utenfor EU',
       DATA_ACCESS_CLASS: 'Datatilgangsklasser',
