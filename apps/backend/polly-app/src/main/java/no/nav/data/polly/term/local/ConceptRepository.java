@@ -12,6 +12,9 @@ import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
 
 public interface ConceptRepository extends JpaRepository<Concept, UUID> {
+    @Query(value = "select * from LOCAL_CONCEPT where SOURCE_URI = :uri or IMPORT_ORIGIN ->> 'sourceId' = :sourceId limit 1", nativeQuery = true)
+    java.util.Optional<Concept> findImported(@Param("uri") String uri, @Param("sourceId") String sourceId);
+
     // Lock the complete affected set in a stable order before updating either side.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select concept from Concept concept where concept.id in :ids order by concept.id")

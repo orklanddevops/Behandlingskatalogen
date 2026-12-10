@@ -94,3 +94,52 @@ Kontroller innlogging, opprett et utkast, fyll metadata og godkjenn begrepet.
 Søk etter det fra en opplysningstype og lagre koblingen.
 Sett begrepet til Utgått; det skal forsvinne fra nye valg, men fortsatt kunne
 slås opp gjennom eksisterende referanser.
+
+## Administratorimport fra data.norge.no
+
+Under **Admin → Administrering av kodeverk → Importer begreper fra data.norge.no**
+kan administratorer søke, forhåndsvise og importere ett begrep om gangen.
+Direkte sideadresse: `/admin/codelist/concept-import`.
+Vanlige brukere får ikke importvalget. Alle API-operasjonene krever ADMIN-rollen,
+også søk og forhåndsvisning (ikke bare selve importen).
+
+Søket sendes først når administratoren trykker Søk, med minst tre tegn, ti treff
+per side og mellomlagring i ett minutt. Oppslag mellomlagres i fem minutter.
+Digdirs søke-API har en dokumentert grense på ti oppslag per minutt; HTTP 429
+vises som en beskjed om å vente, og blir ikke tolket som et tomt søkeresultat.
+Nettverksfeil og ugyldig svarformat rapporteres som feil. Tilkoblings- og
+forespørselstidsgrenser er henholdsvis ti og tjue sekunder.
+
+Import bruker serverens kildeoppslag via FDK-ID, ikke metadata fra nettleseren.
+Navn, definisjon, forklaring, eksempler, kilder og fagområde overføres når de finnes.
+Bokmål prioriteres, med norsk, nynorsk og engelsk som alternativer.
+Manglende navn/definisjon eller for lange felt blokkerer importen.
+Ingen tekst kuttes stille for å passe i feltene.
+
+Importerte begreper får alltid **Utkast**, tom lokal begrepseier og ingen lokal
+revisjonsdato, uavhengig av kildens godkjenning. Fagansvarlig må gjennomgå
+innholdet og fylle inn ansvar og revisjonsdato før lokal godkjenning.
+Relasjoner hos kilden bevares som eksterne referanser i kildeinformasjonen;
+de oppretter ikke automatisk andre lokale begreper eller lokale hierarkier.
+
+Kilde-URI, FDK-ID, offentlig lenke, opprinnelig utgiver, språk, kildens status og
+endringsdato samt importtidspunkt lagres separat i IMPORT_ORIGIN.
+SOURCE_URI og FDK-ID har unike indekser, slik at også samtidige importer av samme
+begrep avvises. Gjentatt import gir HTTP 409 og overskriver aldri lokale endringer.
+Kildeinformasjonen er skrivebeskyttet gjennom det vanlige redigerings-API-et.
+
+API (kun administrator):
+- `GET /admin/concept-import/search?query=ansatt&page=0`
+- `GET /admin/concept-import/{fdkId}` (forhåndsvisning)
+- `POST /admin/concept-import/{fdkId}` (import som utkast)
+
+Serveren kontakter bare konfigurerte Digdir-endepunkter; kilde-URI-er brukes ikke
+som adresser for nettverksoppslag. HTTP-redirect følges ikke.
+Standard endepunkter kan konfigureres med `client.fdk-concepts.search-url` og
+`client.fdk-concepts.resource-url` ved behov, for eksempel i et testmiljø.
+Utgående HTTPS til search.api.fellesdatakatalog.digdir.no og
+resource.api.fellesdatakatalog.digdir.no må være tilgjengelig fra backend.
+
+Produksjonssetting krever bygg av backend og frontend. Flyway-migreringen
+`V1.47__concept_import_origin.sql` legger til to kolonner og unike indekser
+i LOCAL_CONCEPT; eksisterende begreper og relasjoner beholdes.

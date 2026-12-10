@@ -30,6 +30,9 @@ class ConceptPersistenceTest {
              var statement = connection.createStatement();
              var migration = ConceptPersistenceTest.class.getResourceAsStream("/db/migration/V1.45__local_concepts.sql")) {
             statement.execute(new String(migration.readAllBytes(), StandardCharsets.UTF_8));
+            try (var origin = ConceptPersistenceTest.class.getResourceAsStream("/db/migration/V1.47__concept_import_origin.sql")) {
+                statement.execute(new String(origin.readAllBytes(), StandardCharsets.UTF_8));
+            }
         }
         previous = (AuditVersionRepository) ReflectionTestUtils.getField(AuditVersionListener.class, "repository");
         AuditVersionListener.setRepo(audit);
@@ -146,6 +149,46 @@ class ConceptPersistenceTest {
             assertThat(repository.suggest("name", "%forslag 12%", "APPROVED", "")).isEmpty();
             assertThat(repository.suggest("name", "%forslag 12%", "DEPRECATED", "")).containsExactly("Forslag 12");
             assertThat(repository.suggest("name", ConceptService.pattern("forslag%"), "", "")).isEmpty();
+        }
+    }
+
+
+    @Test void importOriginSurvivesEditsAndBothIdentifiersPreventDuplicateImports() {
+        var first = fixture();
+        var origin = new no.nav.data.polly.term.importer.ConceptOrigin(UUID.randomUUID().toString(),
+                "https://example.org/concepts/" + UUID.randomUUID(), "https://data.norge.no/concepts/example",
+                "Utgiver", "2026-01-01", "APPROVED", "nb", java.time.Instant.parse("2026-12-10T00:00:00Z"), List.of());
+        try (var session = factory.openSession()) {
+            var tx = session.beginTransaction();
+            var entity = session.find(Concept.class, first.getId());
+            entity.setSourceUri(origin.sourceUri());
+            entity.setOrigin(origin);
+            tx.commit();
+        }
+        Concept current;
+        try (var session = factory.openSession()) {
+            var repository = new JpaRepositoryFactory(session).getRepository(ConceptRepository.class);
+            assertThat(repository.findImported(origin.sourceUri(), "other")).isPresent();
+            assertThat(repository.findImported("https://different.example", origin.sourceId())).isPresent();
+            current = session.find(Concept.class, first.getId());
+            assertThat(current.getOrigin()).isEqualTo(origin);
+        }
+        update(current, current.getData().withRelations(List.of()), current.getVersion());
+        try (var session = factory.openSession()) {
+            assertThat(session.find(Concept.class, first.getId()).getOrigin()).isEqualTo(origin);
+        }
+        for (boolean sameUri : new boolean[]{true, false}) {
+            var duplicate = fixture();
+            try (var session = factory.openSession()) {
+                var tx = session.beginTransaction();
+                var entity = session.find(Concept.class, duplicate.getId());
+                entity.setSourceUri(sameUri ? origin.sourceUri() : "https://other.example/" + UUID.randomUUID());
+                entity.setOrigin(new no.nav.data.polly.term.importer.ConceptOrigin(
+                        sameUri ? UUID.randomUUID().toString() : origin.sourceId(), entity.getSourceUri(),
+                        origin.sourceUrl(), origin.publisher(), "", "", "nb", origin.importedAt(), List.of()));
+                assertThatThrownBy(tx::commit).hasRootCauseInstanceOf(org.postgresql.util.PSQLException.class);
+                if (tx.isActive()) tx.rollback();
+            }
         }
     }
 

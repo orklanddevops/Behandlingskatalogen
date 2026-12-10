@@ -37,6 +37,17 @@ export interface IConcept {
   data: IConceptData
   updatedAt: string | null
   updatedBy: string | null
+  origin?: {
+    sourceId: string
+    sourceUri: string
+    sourceUrl: string
+    publisher: string
+    sourceModified: string
+    sourceStatus: string
+    language: string
+    importedAt: string
+    relations: { type: string; uri: string }[]
+  } | null
 }
 
 export const emptyConcept = (): IConcept => ({

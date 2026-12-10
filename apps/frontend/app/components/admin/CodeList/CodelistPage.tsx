@@ -90,11 +90,14 @@ const CodeListPage = () => {
                 label='Velg kodeverk'
                 value={listname || ''}
                 hideLabel
-                onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-                  setListname(event.target.value)
-                }
+                onChange={(event: ChangeEvent<HTMLSelectElement>) => {
+                  if (event.target.value === 'CONCEPT_IMPORT')
+                    navigate('/admin/codelist/concept-import')
+                  else setListname(event.target.value)
+                }}
               >
                 <option value=''>Velg kodeverk</option>
+                <option value='CONCEPT_IMPORT'>Importer begreper fra data.norge.no</option>
                 {codelist.utils
                   .makeIdLabelForAllCodeLists()
                   .map((value: IMakeIdLabelForAllCodeListsProps) => (

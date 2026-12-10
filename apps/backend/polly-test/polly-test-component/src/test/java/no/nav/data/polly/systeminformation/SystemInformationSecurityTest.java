@@ -98,6 +98,31 @@ class SystemInformationSecurityTest {
         }
     }
 
+
+    @Test
+    void externalConceptSearchPreviewAndImportAreAdministratorOnly() throws Exception {
+        try (var context = new AnnotationConfigWebApplicationContext()) {
+            context.setServletContext(new MockServletContext());
+            context.register(TestConfig.class);
+            context.refresh();
+            var mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(context.getBean(FilterChainProxy.class)).build();
+            String id = "349d37e1-7d0b-315e-bf4f-8cc5fe0d4946";
+            for (String role : new String[]{"READ", "WRITE", "SUPER"}) {
+                assertThat(mvc.perform(get("/admin/concept-import/search").param("query", "ansatt").header("Test-Role", role))
+                        .andReturn().getResponse().getStatus()).isEqualTo(403);
+                assertThat(mvc.perform(get("/admin/concept-import/" + id).header("Test-Role", role))
+                        .andReturn().getResponse().getStatus()).isEqualTo(403);
+                assertThat(mvc.perform(post("/admin/concept-import/" + id).header("Test-Role", role))
+                        .andReturn().getResponse().getStatus()).isEqualTo(403);
+            }
+            assertThat(mvc.perform(get("/admin/concept-import/search").param("query", "ansatt")).andReturn().getResponse().getStatus()).isIn(401, 403);
+            assertThat(mvc.perform(get("/admin/concept-import/search").param("query", "ansatt").header("Test-Role", "ADMIN")).andReturn().getResponse().getStatus()).isEqualTo(200);
+            assertThat(mvc.perform(get("/admin/concept-import/" + id).header("Test-Role", "ADMIN")).andReturn().getResponse().getStatus()).isEqualTo(200);
+            assertThat(mvc.perform(post("/admin/concept-import/" + id).header("Test-Role", "ADMIN")).andReturn().getResponse().getStatus()).isEqualTo(201);
+            assertThat(mvc.perform(get("/admin/concept-import/not-an-id").header("Test-Role", "ADMIN")).andReturn().getResponse().getStatus()).isEqualTo(400);
+        }
+    }
+
     @org.springframework.web.bind.annotation.RestController
     static class CrudProbe {
         @org.springframework.web.bind.annotation.RequestMapping(value = {"/process", "/policy", "/document", "/informationtype", "/processor", "/dpprocess", "/disclosure"},
@@ -133,6 +158,12 @@ class SystemInformationSecurityTest {
         }
         @Bean no.nav.data.polly.term.local.ConceptController conceptController(no.nav.data.polly.term.local.ConceptService service) {
             return new no.nav.data.polly.term.local.ConceptController(service);
+        }
+        @Bean no.nav.data.polly.term.importer.ConceptImportService importService() {
+            return mock(no.nav.data.polly.term.importer.ConceptImportService.class);
+        }
+        @Bean no.nav.data.polly.term.importer.ConceptImportController importController(no.nav.data.polly.term.importer.ConceptImportService service) {
+            return new no.nav.data.polly.term.importer.ConceptImportController(service);
         }
         @Bean CrudProbe crudProbe() { return new CrudProbe(); }
         @Bean SystemInformationService service() { return mock(SystemInformationService.class); }

@@ -53,6 +53,15 @@ public class ConceptService {
     }
 
     @Transactional
+    public ConceptResponse createImported(ConceptData data, no.nav.data.polly.term.importer.ConceptOrigin origin) {
+        var entity = new Concept();
+        entity.setId(UUID.randomUUID());
+        entity.setSourceUri(origin.sourceUri());
+        entity.setOrigin(origin);
+        return store(entity, new ConceptRequest(null, data));
+    }
+
+    @Transactional
     public ConceptResponse update(UUID id, ConceptRequest request) {
         var entity = find(id);
         if (!Objects.equals(entity.getVersion(), request.version())) {

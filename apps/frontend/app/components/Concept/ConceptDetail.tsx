@@ -6,6 +6,7 @@ import {
   BodyShort,
   Button,
   Heading,
+  Link,
   Loader,
   Select,
   TextField,
@@ -281,6 +282,40 @@ export default function ConceptDetail({ id }: { id: string }) {
               </Heading>
               <ConceptRelations id={id} value={info.relations} />
             </section>
+            {concept?.origin && (
+              <section aria-label='Opprinnelig begrepskilde' className='space-y-2'>
+                <Heading level='2' size='medium'>
+                  Opprinnelig kilde
+                </Heading>
+                <BodyShort>Utgiver: {concept.origin.publisher || 'Ikke oppgitt'}</BodyShort>
+                <Link href={concept.origin.sourceUrl} target='_blank' rel='noopener noreferrer'>
+                  Se originalbegrepet på data.norge.no
+                </Link>
+                <BodyShort>
+                  Hentet{' '}
+                  {new Intl.DateTimeFormat('nb-NO', { dateStyle: 'long' }).format(
+                    new Date(concept.origin.importedAt)
+                  )}
+                </BodyShort>
+                {concept.origin.sourceModified && (
+                  <BodyShort>Kildens endringsdato: {concept.origin.sourceModified}</BodyShort>
+                )}
+                {concept.origin.relations.length > 0 && (
+                  <>
+                    <BodyShort>Referanser til andre begreper hos kilden:</BodyShort>
+                    <ul>
+                      {concept.origin.relations.map((relation) => (
+                        <li key={`${relation.type}-${relation.uri}`}>
+                          <Link href={relation.uri} target='_blank' rel='noopener noreferrer'>
+                            {relation.uri}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </section>
+            )}
             {concept?.updatedAt && (
               <BodyShort size='small'>
                 Sist lagret{' '}

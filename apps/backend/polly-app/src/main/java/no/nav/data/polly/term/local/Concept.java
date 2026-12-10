@@ -15,6 +15,12 @@ import java.util.UUID;
 public class Concept extends Auditable {
     @Id
     private UUID id;
+    @Column(name = "SOURCE_URI", unique = true)
+    private String sourceUri;
+    @Type(JsonBinaryType.class)
+    @Column(name = "IMPORT_ORIGIN")
+    private no.nav.data.polly.term.importer.ConceptOrigin origin;
+
     @Version
     @Column(nullable = false)
     private Long version;

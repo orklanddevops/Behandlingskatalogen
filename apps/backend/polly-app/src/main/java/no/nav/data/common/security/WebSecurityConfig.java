@@ -53,6 +53,12 @@ public class WebSecurityConfig {
             return http.build();
         }
 
+        // External catalog search, preview and import are all administrator-only.
+        http.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.OPTIONS,
+                "/admin/concept-import", "/admin/concept-import/**").permitAll());
+        http.authorizeHttpRequests(auth -> auth.requestMatchers("/admin/concept-import", "/admin/concept-import/**")
+                .hasRole(AppRole.ADMIN.name()));
+
         // The internal concept catalog, including drafts and ownership, requires sign-in.
         http.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.OPTIONS, "/concepts", "/concepts/**", "/term/**").permitAll());
         http.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.GET, "/concepts", "/concepts/**", "/term/**").authenticated());
