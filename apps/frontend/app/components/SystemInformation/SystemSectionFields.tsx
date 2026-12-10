@@ -18,7 +18,6 @@ import {
   TChecklistAnswer,
 } from '@/api/SystemInformationApi'
 import checklists from '@/data/wcag-checklists.json'
-import EmployeePicker from './EmployeePicker'
 import SystemDocuments from './SystemDocuments'
 import SystemSuppliers from './SystemSuppliers'
 
@@ -79,28 +78,6 @@ export default function SystemSectionFields({
             onChange={onChange ? (documents) => onChange('documents', documents) : undefined}
           />
         </div>
-        {editing ? (
-          <EmployeePicker
-            id='technical-operator'
-            label='Teknisk drifter'
-            value={value.technicalOperator ? [value.technicalOperator] : []}
-            onChange={(people) =>
-              onChange!('technical', { ...value, technicalOperator: people[0] ?? null })
-            }
-          />
-        ) : (
-          <div>
-            <Heading size='small' level='3'>
-              Teknisk drifter
-            </Heading>
-            <BodyShort>{value.technicalOperator?.name || 'Ikke registrert'}</BodyShort>
-            {value.technicalOperator?.email && (
-              <Link href={`mailto:${value.technicalOperator.email}`}>
-                {value.technicalOperator.email}
-              </Link>
-            )}
-          </div>
-        )}
         {editing ? (
           <TextField
             label='Antall brukere'

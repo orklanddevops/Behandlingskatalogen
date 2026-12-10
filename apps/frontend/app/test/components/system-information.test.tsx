@@ -246,11 +246,22 @@ async function radio(value: string) {
   )
 }
 
-test('technical information saves zero users and the selected criticality without losing responsibilities', async () => {
+test('technical information hides the operator and preserves stored contacts when saving other fields', async () => {
+  const technicalOperator = {
+    id: 'previous-operator',
+    name: 'Tidligere drifter',
+    email: 'operator@example.org',
+  }
+  jest.mocked(getSystemInformation).mockResolvedValue({
+    ...initial,
+    data: { ...initial.data, technical: { technicalOperator, userCount: 12, criticality: 'LOW' } },
+  })
   jest.mocked(saveSystemInformation).mockImplementation(async (info) => ({ ...info, version: 2 }))
   await render(true, 'technical')
+  expect(container.textContent).not.toContain('Teknisk drifter')
+  expect(container.textContent).not.toContain('Tidligere drifter')
   await click('Rediger systeminformasjon')
-  expect(container.querySelector('input[aria-label="Teknisk drifter"]')).not.toBeNull()
+  expect(container.querySelector('input[aria-label="Teknisk drifter"]')).toBeNull()
   await changeValue('input[type="number"]', '0')
   await changeValue('#system-criticality', 'HIGH')
   await submit()
@@ -258,12 +269,14 @@ test('technical information saves zero users and the selected criticality withou
     expect.objectContaining({
       data: expect.objectContaining({
         systemOwner: initial.data.systemOwner,
-        technical: { technicalOperator: null, userCount: 0, criticality: 'HIGH' },
+        technical: { technicalOperator, userCount: 0, criticality: 'HIGH' },
       }),
     }),
     false
   )
   expect(container.textContent).toContain('Høy')
+  expect(container.textContent).not.toContain('Teknisk drifter')
+  expect(container.textContent).not.toContain('Tidligere drifter')
 })
 
 test('economy saves zero cost and a purchase date and preserves other tabs', async () => {
