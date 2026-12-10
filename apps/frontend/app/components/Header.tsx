@@ -10,6 +10,7 @@ import {
   Popover,
   ToggleGroup,
 } from '@navikt/ds-react'
+import Image from 'next/image'
 import { useContext, useEffect, useState } from 'react'
 import { EGroup, IUserContext, UserContext } from '@/provider/userProvider'
 import { useLocation, useNavigate } from '@/util/router'
@@ -188,9 +189,19 @@ const Header = ({ themeMode, onThemeModeChange, origin }: IHeaderProps) => {
   return (
     <InternalHeader className='polly-white-internalheader' data-orkland-theme={themeMode}>
       <InternalHeader.Title href='/'>
-        <span className='orkland-header-title'>
-          <span>Behandlingskatalogen</span>
-          <span className='orkland-header-organization'>Orkland kommune</span>
+        <span className='flex items-center gap-3'>
+          <Image
+            src='/bk-skjold.png'
+            alt=''
+            width={48}
+            height={48}
+            className='h-12 w-12 shrink-0 object-contain'
+            priority
+          />
+          <span className='orkland-header-title'>
+            <span>Behandlingskatalogen</span>
+            <span className='orkland-header-organization'>Orkland kommune</span>
+          </span>
         </span>
       </InternalHeader.Title>
       <div className='polly-header-search flex items-center justify-center py-2 min-w-35 basis-0 grow-6 shrink'>
