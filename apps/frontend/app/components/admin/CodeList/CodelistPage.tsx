@@ -113,7 +113,7 @@ const CodeListPage = () => {
                     variant='tertiary'
                     onClick={() => setCreateCodeListModal(!createCodeListModal)}
                   >
-                    Opprett ny kode
+                    Legg til ny
                   </Button>
                 </div>
               )}
@@ -144,7 +144,7 @@ const CodeListPage = () => {
           )}
           {listname && isSupportedList && !isOrganisationList(listname) && (
             <CreateCodeListModal
-              title='Ny kode'
+              title='Ny oppføring'
               list={listname}
               isOpen={createCodeListModal}
               errorOnCreate={errorOnResponse}

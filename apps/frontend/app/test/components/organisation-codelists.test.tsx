@@ -61,7 +61,7 @@ test.each([EListName.DEPARTMENT, EListName.SEKSJON, EListName.SUB_DEPARTMENT])(
   async (list) => {
     await render(list)
     expect(container.textContent).toContain('hentes automatisk fra organisasjonskartet i eADM')
-    expect(container.textContent).not.toContain('Opprett ny kode')
+    expect(container.textContent).not.toContain('Legg til ny')
     expect(container.querySelector('svg title')?.textContent).not.toBe('Redigér')
     expect(
       Array.from(container.querySelectorAll('svg title')).map((title) => title.textContent)
@@ -71,7 +71,7 @@ test.each([EListName.DEPARTMENT, EListName.SEKSJON, EListName.SUB_DEPARTMENT])(
 )
 test('team category retains creation, editing and deletion', async () => {
   await render(EListName.TEAM)
-  expect(container.textContent).toContain('Opprett ny kode')
+  expect(container.textContent).toContain('Legg til ny')
   expect(
     Array.from(container.querySelectorAll('svg title')).map((title) => title.textContent)
   ).toEqual(expect.arrayContaining(['Slett', 'Redigér']))
@@ -79,7 +79,7 @@ test('team category retains creation, editing and deletion', async () => {
 
 test('obsolete processor code category points to processor management without offering creation', async () => {
   await render('DATA_PROCESSOR')
-  expect(container.textContent).not.toContain('Opprett ny kode')
+  expect(container.textContent).not.toContain('Legg til ny')
   expect(container.querySelector('a[href="/processor"]')?.textContent).toBe(
     'Databehandlere og leverandører'
   )
