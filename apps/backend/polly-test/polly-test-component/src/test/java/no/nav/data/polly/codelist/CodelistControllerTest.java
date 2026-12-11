@@ -86,6 +86,22 @@ class CodelistControllerTest {
                 "APPLICATION".equals(request.getSystemType())));
     }
 
+    @Test
+    void createsExternalPartyWithAutomaticIdAndOrganizationNumber() throws Exception {
+        var party = createCodelist(ListName.THIRD_PARTY, "EP-42", "External", "Description");
+        party.setOrganizationNumber("921233418");
+        when(service.createAutomatic(org.mockito.ArgumentMatchers.eq(ListName.THIRD_PARTY),
+                org.mockito.ArgumentMatchers.any(CodelistRequest.class))).thenReturn(party);
+        mvc.perform(post("/codelist/automatic/THIRD_PARTY").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"shortName\":\"External\",\"description\":\"Description\",\"organizationNumber\":\"921233418\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$[0].code").value("EP-42"))
+                .andExpect(jsonPath("$[0].organizationNumber").value("921233418"));
+        verify(service).createAutomatic(org.mockito.ArgumentMatchers.eq(ListName.THIRD_PARTY),
+                org.mockito.ArgumentMatchers.argThat(request -> "921233418".equals(request.getOrganizationNumber())
+                        && request.isOrganizationNumberProvided()));
+    }
+
     @Nested
     class GetMethods {
         @Test
@@ -175,6 +191,8 @@ class CodelistControllerTest {
             when(service.update(anyList())).thenReturn(codelists);
 
             List<CodelistRequest> requests = List.of(createCodelistRequest("THIRD_PARTY", "CODE1"), createCodelistRequest("THIRD_PARTY", "CODE2"));
+            // Full serialization sends an explicit null, which means clear the optional number.
+            requests.forEach(request -> request.setOrganizationNumber(null));
             String inputJson = JsonUtils.toJson(requests);
 
             mvc.perform(put("/codelist")

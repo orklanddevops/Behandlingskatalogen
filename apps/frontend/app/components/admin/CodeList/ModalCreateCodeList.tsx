@@ -1,8 +1,9 @@
 import { BodyShort, Button, Modal, TextField, Textarea } from '@navikt/ds-react'
 import { ErrorMessage, Field, FieldProps, Form, Formik } from 'formik'
-import { EListName, ESystemType } from '@/constants/codelistConstant'
+import { EListName, ESystemType, automaticCodePrefixes } from '@/constants/codelistConstant'
 import { ICodeListFormValues } from '../../../constants'
 import { codeListSchema } from '../../common/schemaValidation'
+import OrganizationNumberField from './OrganizationNumberField'
 import SystemTypeField from './SystemTypeField'
 
 type TModalCreateProps = {
@@ -19,6 +20,7 @@ interface ISubmitValues {
   code: string
   shortName: string
   description: string
+  organizationNumber?: string | null
   systemType?: ESystemType | null
 }
 
@@ -39,7 +41,7 @@ const CreateCodeListModal = ({
   >
     <div>
       <Formik
-        key={String(isOpen)}
+        key={list + String(isOpen)}
         validateOnChange={false}
         validateOnBlur={false}
         onSubmit={async (values: ISubmitValues) => {
@@ -50,6 +52,7 @@ const CreateCodeListModal = ({
           code: '',
           shortName: '',
           description: '',
+          organizationNumber: list === EListName.THIRD_PARTY ? '' : undefined,
           systemType: list === EListName.SYSTEM ? ESystemType.SYSTEM : undefined,
         }}
         validationSchema={codeListSchema(true)}
@@ -57,9 +60,10 @@ const CreateCodeListModal = ({
         {({ errors, submitForm, isSubmitting }) => (
           <Form>
             <Modal.Body>
-              {list === EListName.SYSTEM ? (
+              {automaticCodePrefixes[list as EListName] ? (
                 <BodyShort>
-                  System-ID tildeles automatisk ved lagring, for eksempel SYSTEM-123.
+                  ID tildeles automatisk ved lagring, for eksempel{' '}
+                  {automaticCodePrefixes[list as EListName]}-123.
                 </BodyShort>
               ) : (
                 <Field name='code'>
@@ -80,6 +84,7 @@ const CreateCodeListModal = ({
                 </Field>
               )}
               {list === EListName.SYSTEM && <SystemTypeField />}
+              {list === EListName.THIRD_PARTY && <OrganizationNumberField />}
               <Field name='shortName'>
                 {({ field }: FieldProps) => (
                   <TextField

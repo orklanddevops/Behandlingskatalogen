@@ -1,6 +1,7 @@
 package no.nav.data.polly.codelist.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonSetter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -30,6 +31,15 @@ public class CodelistRequest implements RequestElement {
     private String shortName;
     private String description;
     private String systemType;
+    private String organizationNumber;
+    @JsonIgnore
+    private boolean organizationNumberProvided;
+
+    @JsonSetter
+    public void setOrganizationNumber(String organizationNumber) {
+        this.organizationNumber = organizationNumber;
+        this.organizationNumberProvided = true;
+    }
 
     private boolean update;
     private int requestIndex;
@@ -41,6 +51,7 @@ public class CodelistRequest implements RequestElement {
                 .shortName(shortName)
                 .description(description)
                 .systemType(systemType == null ? null : SystemType.valueOf(systemType))
+                .organizationNumber(organizationNumber)
                 .build();
     }
     
@@ -77,6 +88,7 @@ public class CodelistRequest implements RequestElement {
         setCode(toUpperCaseAndTrim(code));
         setShortName(StringUtils.trim(shortName));
         setDescription(StringUtils.trim(description));
+        organizationNumber = StringUtils.trimToNull(StringUtils.deleteWhitespace(organizationNumber));
         setSystemType(StringUtils.upperCase(StringUtils.trimToNull(systemType)));
     }
 
@@ -86,7 +98,8 @@ public class CodelistRequest implements RequestElement {
         if (!update || (getListAsListName() != null && getListAsListName().isOrganisation())) {
             validator.checkIfCodelistIsOfImmutableType(getList());
         }
-        if (!(getListAsListName() == ListName.SYSTEM && code != null && code.matches("SYSTEM-[0-9]+"))) {
+        String prefix = getListAsListName() == null ? null : getListAsListName().getAutomaticCodePrefix();
+        if (!(prefix != null && code != null && code.matches(prefix + "-[0-9]+"))) {
             validator.checkCodelistCode(Fields.code, getCode());
         }
         if (systemType != null) {
@@ -94,6 +107,15 @@ public class CodelistRequest implements RequestElement {
                 validator.addError(Fields.systemType, systemType, "systemTypeNotAllowed", "Type kan bare angis for systemoppføringer.");
             } else {
                 validator.checkEnum(Fields.systemType, systemType, SystemType.class);
+            }
+        }
+        if (organizationNumber != null) {
+            if (getListAsListName() != ListName.THIRD_PARTY) {
+                validator.addError(Fields.organizationNumber, organizationNumber, "organizationNumberNotAllowed",
+                        "Organisasjonsnummer kan bare angis for eksterne parter.");
+            } else if (!organizationNumber.matches("[0-9]{9}")) {
+                validator.addError(Fields.organizationNumber, organizationNumber, "invalidOrganizationNumber",
+                        "Organisasjonsnummer må bestå av 9 sifre.");
             }
         }
         validator.checkBlank(Fields.shortName, getShortName());

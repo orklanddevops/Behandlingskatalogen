@@ -135,6 +135,13 @@ export const PageHeader = (props: IPageHeaderProps) => {
 
           <div className='mb-10'>
             <Label style={{ marginBottom: theme.sizing.scale600 }}>{metadataTitle()}</Label>
+            {section === ESection.thirdparty &&
+              codelistUtils.getCode(EListName.THIRD_PARTY, code)?.organizationNumber && (
+                <div>
+                  Organisasjonsnummer:{' '}
+                  {codelistUtils.getCode(EListName.THIRD_PARTY, code)?.organizationNumber}
+                </div>
+              )}
             <div
               style={{
                 maxWidth:

@@ -83,6 +83,7 @@ const CodeListTable = ({ tableData, refresh }: TTableCodelistProps) => {
     }
   }
 
+  const showOrganizationNumber = tableData.some((code) => code.list === EListName.THIRD_PARTY)
   const showSystemType = tableData.some((code) => code.list === EListName.SYSTEM)
 
   const sortedData: ICode[] = sortTableData(tableData, comparator, 'code', sort)
@@ -104,6 +105,7 @@ const CodeListTable = ({ tableData, refresh }: TTableCodelistProps) => {
               Navn
             </Table.ColumnHeader>
             {showSystemType && <Table.ColumnHeader>Type</Table.ColumnHeader>}
+            {showOrganizationNumber && <Table.ColumnHeader>Organisasjonsnummer</Table.ColumnHeader>}
             <Table.ColumnHeader className='w-1/2 break-all'>Beskrivelse</Table.ColumnHeader>
             <Table.ColumnHeader aria-hidden />
           </Table.Row>
@@ -117,6 +119,9 @@ const CodeListTable = ({ tableData, refresh }: TTableCodelistProps) => {
                 <Table.DataCell>
                   {row.systemType ? systemTypeLabels[row.systemType] : 'Ikke angitt'}
                 </Table.DataCell>
+              )}
+              {showOrganizationNumber && (
+                <Table.DataCell>{row.organizationNumber || 'Ikke angitt'}</Table.DataCell>
               )}
               <Table.DataCell className='w-[15%] break-all'>{row.description}</Table.DataCell>
               <Table.DataCell>
@@ -175,6 +180,7 @@ const CodeListTable = ({ tableData, refresh }: TTableCodelistProps) => {
             shortName: selectedCode.shortName ?? '',
             description: selectedCode.description ?? '',
             systemType: selectedCode.systemType,
+            organizationNumber: selectedCode.organizationNumber,
           }}
           isOpen={showEditModal}
           onClose={() => {

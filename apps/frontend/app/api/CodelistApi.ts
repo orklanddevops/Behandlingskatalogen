@@ -1,7 +1,12 @@
 'use client'
 
 import axios from 'axios'
-import { EListName, IAllCodelists, ICode } from '@/constants/codelistConstant'
+import {
+  EListName,
+  IAllCodelists,
+  ICode,
+  automaticCodePrefixes,
+} from '@/constants/codelistConstant'
 import { ICategoryUsage, ICodeUsage, ICountryCode } from '../constants'
 import { env } from '../util/env'
 
@@ -42,8 +47,12 @@ export const replaceCodelistUsage = async (
 }
 
 export const createCodelist = async (code: ICode) => {
-  if (code.list === EListName.SYSTEM && !code.code) {
-    return axios.post<ICode[]>(`${env.pollyBaseUrl}/codelist/system`, {
+  if (automaticCodePrefixes[code.list] && !code.code) {
+    const path = code.list === EListName.SYSTEM ? 'system' : `automatic/${code.list}`
+    return axios.post<ICode[]>(`${env.pollyBaseUrl}/codelist/${path}`, {
+      ...(code.list === EListName.THIRD_PARTY
+        ? { organizationNumber: code.organizationNumber }
+        : {}),
       systemType: code.systemType,
       shortName: code.shortName,
       description: code.description,

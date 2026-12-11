@@ -104,6 +104,13 @@ public class CodelistController {
         return List.of(CodelistResponse.buildFrom(service.createSystem(request)));
     }
 
+    @Operation(summary = "Create code-list entry with an automatically allocated ID")
+    @PostMapping("/automatic/{listName}")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<CodelistResponse> createAutomatic(@PathVariable ListName listName, @Valid @RequestBody CodelistRequest request) {
+        return List.of(CodelistResponse.buildFrom(service.createAutomatic(listName, request)));
+    }
+
     @Operation(summary = "Update Codelist")
     @ApiResponse(description = "Codelist updated", content = @Content(array = @ArraySchema(schema = @Schema(implementation = CodelistResponse.class))))
     @PutMapping

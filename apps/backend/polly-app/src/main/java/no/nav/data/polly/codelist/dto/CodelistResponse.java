@@ -31,6 +31,9 @@ public class CodelistResponse {
     private SystemType systemType;
 
     @JsonInclude(Include.NON_NULL)
+    private String organizationNumber;
+
+    @JsonInclude(Include.NON_NULL)
     private String source;
     @JsonInclude(Include.NON_NULL)
     private String parentCode;
@@ -59,6 +62,7 @@ public class CodelistResponse {
                 .shortName(cl.getShortName())
                 .description(cl.getDescription())
                 .systemType(cl.getSystemType())
+                .organizationNumber(cl.getOrganizationNumber())
                 .source(cl.getSource())
                 .parentCode(cl.getParentCode())
                 .build();

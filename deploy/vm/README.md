@@ -581,3 +581,47 @@ For the optional, manual conversion of existing SYSTEM codes to SYSTEM-<number>,
 see [the migration runbook](../../docs/normalize-system-ids.md). The command
 defaults to a read-only preview; apply requires a saved plan, takes a database
 backup and pauses the application while updating references and audit history.
+
+## Automatic IDs for local code lists and external party organization numbers
+
+Deploy frontend and backend together. Flyway migration
+`V1.50__automatic_codelist_codes_and_organization_number.sql` creates the additional
+sequences and adds nullable `organization_number` to CODELIST. No existing codes,
+references or organization numbers are inferred or rewritten.
+
+New entries created through administration receive IDs on save:
+
+| Code list | Prefix |
+| --- | --- |
+| PURPOSE | OBA |
+| INFORMASJONSIKKERHET_CATEGORY | AVT |
+| CATEGORY | OPK |
+| THIRD_PARTY | EP |
+| SUBJECT_CATEGORY | PK |
+| TEAM (local entries) | TEAM |
+| SYSTEM | SYSTEM |
+| TRANSFER_GROUNDS_OUTSIDE_EU | OGR |
+| DATA_ACCESS_CLASS | DTK |
+
+Each list has its own PostgreSQL sequence. Additional sequences start after the
+highest matching number in existing entries or code-list audit history. Existing
+padded values such as OBA-034 are retained; new IDs use the integer without padding.
+The existing SYSTEM sequence is preserved. Deleted/rolled-back numbers are not
+reused and gaps are normal. Fixed sensitivity/GDPR codes, national law identifiers,
+the existing OTHER transfer-ground code, and external organization/directory IDs
+keep their existing meaning and identifiers.
+
+`POST /codelist/automatic/{listName}` accepts name, description and applicable
+optional fields, and returns an array with the created entry (HTTP 201).
+The existing system creation endpoint delegates to the same generator. Both use
+the existing ADMIN authorization. Legacy explicit-code POST requests/imports keep
+working, including fixed identifiers; an automatic request for a fixed/external
+list is rejected. Generated IDs are valid for subsequent edits.
+
+External parties have an optional organization number on creation and editing.
+It is shown in administration and on the external party detail page. Numbers are
+stored as text; spaces are removed and the format must be nine ASCII digits.
+This is format validation, not verification against an external business registry.
+The number is independent of EP IDs and is not required to be unique.
+An omitted API field preserves the saved number on update; an explicit empty
+string or null clears it. A number cannot be assigned to a different code list.

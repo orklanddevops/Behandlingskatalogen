@@ -44,27 +44,36 @@ public class CodelistService implements ApplicationListener<ApplicationReadyEven
 
     @Transactional
     public Codelist createSystem(CodelistRequest request) {
-        // A database sequence allocates distinct IDs across concurrent requests and instances.
+        return createAutomatic(ListName.SYSTEM, request);
+    }
+
+    @Transactional
+    public Codelist createAutomatic(ListName list, CodelistRequest request) {
+        String prefix = list.getAutomaticCodePrefix();
+        if (prefix == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Kodeverket bruker faste eller eksterne ID-er.");
+        }
+        // Sequence names come exclusively from the enum, never from request text.
         String code;
         do {
-            Number number = (Number) entityManager.createNativeQuery("select nextval('system_code_sequence')").getSingleResult();
-            code = "SYSTEM-" + number.longValue();
-        } while (codelistRepository.findByListAndCode(ListName.SYSTEM, code).isPresent());
+            Number number = (Number) entityManager.createNativeQuery("select nextval('" + list.getAutomaticCodeSequence() + "')").getSingleResult();
+            code = prefix + "-" + number.longValue();
+        } while (codelistRepository.findByListAndCode(list, code).isPresent());
 
-        request.setList(ListName.SYSTEM.name());
+        request.setList(list.name());
         request.setCode(code);
         codelistRequestValidator.validateRequest(List.of(request), false);
-        Codelist system = request.convertToCodelist();
-        // Insert only: an unexpected collision must never overwrite an existing system.
-        entityManager.persist(system);
+        Codelist entry = request.convertToCodelist();
+        // Insert only: an unexpected collision must never overwrite an existing entry.
+        entityManager.persist(entry);
         entityManager.flush();
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                CodelistCache.set(system);
+                CodelistCache.set(entry);
             }
         });
-        return system;
+        return entry;
     }
 
     @Scheduled(initialDelayString = "${codelist.refresh.initial-delay:PT1M}", fixedRateString = "${codelist.refresh.rate:PT1M}")
@@ -105,6 +114,9 @@ public class CodelistService implements ApplicationListener<ApplicationReadyEven
         // Older API clients omit the type when editing names/descriptions.
         if (request.getSystemType() != null) {
             codelist.setSystemType(SystemType.valueOf(request.getSystemType()));
+        }
+        if (request.isOrganizationNumberProvided() || request.getOrganizationNumber() != null) {
+            codelist.setOrganizationNumber(request.getOrganizationNumber());
         }
         return codelist;
     }

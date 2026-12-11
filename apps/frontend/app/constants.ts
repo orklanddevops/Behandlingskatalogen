@@ -563,6 +563,7 @@ export interface IGetParsedOptionsFilterOutSelectedProps {
 }
 
 export interface ICodeListFormValues {
+  organizationNumber?: string | null
   systemType?: ESystemType | null
   list: string
   code: string
@@ -593,6 +594,7 @@ export interface IMember {
 }
 
 export interface ICodeListFormValues {
+  organizationNumber?: string | null
   systemType?: ESystemType | null
   list: string
   code: string

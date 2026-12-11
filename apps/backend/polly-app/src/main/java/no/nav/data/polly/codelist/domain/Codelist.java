@@ -49,6 +49,9 @@ public class Codelist extends Auditable {
     @Column(name = "SYSTEM_TYPE")
     private SystemType systemType;
 
+    @Column(name = "ORGANIZATION_NUMBER")
+    private String organizationNumber;
+
     @Transient
     private String source;
 

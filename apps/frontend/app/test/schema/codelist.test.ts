@@ -1,4 +1,4 @@
-import { EListName, ESystemType, ICode } from '@/constants/codelistConstant'
+import { EListName, ESystemType, ICode, automaticCodePrefixes } from '@/constants/codelistConstant'
 import { codeListSchema } from '../../components/common/schemaValidation'
 import '../config/schemaValidator'
 
@@ -52,7 +52,10 @@ test('systems receive an ID on creation and generated IDs remain editable', () =
   expect({ ...system, code: '' }).toBeSchema(codeListSchema(true))
   expect({ ...system, code: '' }).toBeSchemaErrorAt(schema, 'code')
   expect({ ...system, code: 'SYSTEM-123' }).toBeSchema(schema)
-  expect({ ...createCodelist(), code: '' }).toBeSchemaErrorAt(codeListSchema(true), 'code')
+  expect({ ...createCodelist(), list: EListName.NATIONAL_LAW, code: '' }).toBeSchemaErrorAt(
+    codeListSchema(true),
+    'code'
+  )
   expect({ ...createCodelist(), code: 'SYSTEM-123' }).toBeSchemaErrorAt(schema, 'code')
   expect({ ...system, code: 'SYSTEM-invalid' }).toBeSchemaErrorAt(schema, 'code')
 })
@@ -64,4 +67,28 @@ test('system type accepts the three supported values and preserves unclassified 
   }
   expect({ ...system, systemType: null }).toBeSchema(schema)
   expect({ ...system, systemType: 'OTHER' }).toBeSchemaErrorAt(schema, 'systemType')
+})
+
+test.each(Object.entries(automaticCodePrefixes))(
+  'supports automatic creation and editing for %s',
+  (list, prefix) => {
+    const value = { ...createCodelist(), list }
+    expect({ ...value, code: '' }).toBeSchema(codeListSchema(true))
+    expect({ ...value, code: prefix + '-034' }).toBeSchema(schema)
+    expect({ ...value, code: 'LEGACY_CODE' }).toBeSchema(schema)
+    expect({ ...value, code: 'UNKNOWN-1' }).toBeSchemaErrorAt(schema, 'code')
+  }
+)
+
+test('organization numbers allow empty values and normalize spaces', () => {
+  const value = { ...createCodelist(), list: EListName.THIRD_PARTY }
+  for (const organizationNumber of [undefined, null, '', '921233418', '921 233 418']) {
+    expect({ ...value, organizationNumber }).toBeSchema(schema)
+  }
+  expect(
+    schema.validateSync({ ...value, organizationNumber: '921 233 418' }).organizationNumber
+  ).toBe('921233418')
+  for (const organizationNumber of ['123', '92123341a', '1234567890']) {
+    expect({ ...value, organizationNumber }).toBeSchemaErrorAt(schema, 'organizationNumber')
+  }
 })

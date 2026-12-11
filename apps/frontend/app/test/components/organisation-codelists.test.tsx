@@ -33,7 +33,7 @@ afterEach(async () => {
   await act(async () => root.unmount())
   container.remove()
 })
-async function render(list: string, systemType?: ESystemType) {
+async function render(list: string, systemType?: ESystemType, organizationNumber?: string) {
   jest.mocked(useParams).mockReturnValue({ listname: list })
   const lists: IAllCodelists = {
     codelist: {
@@ -44,6 +44,7 @@ async function render(list: string, systemType?: ESystemType) {
           shortName: 'Example',
           description: 'Example',
           systemType,
+          organizationNumber,
         },
       ],
     },
@@ -101,4 +102,10 @@ test.each([
   await render(EListName.SYSTEM, type)
   expect(container.textContent).toContain('Type')
   expect(container.textContent).toContain(label)
+})
+
+test('external party administration displays the separate organization number', async () => {
+  await render(EListName.THIRD_PARTY, undefined, '921233418')
+  expect(container.textContent).toContain('Organisasjonsnummer')
+  expect(container.textContent).toContain('921233418')
 })

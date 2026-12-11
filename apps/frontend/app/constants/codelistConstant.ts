@@ -16,6 +16,18 @@ export enum EListName {
   DATA_ACCESS_CLASS = 'DATA_ACCESS_CLASS',
 }
 
+export const automaticCodePrefixes: Partial<Record<EListName, string>> = {
+  [EListName.PURPOSE]: 'OBA',
+  [EListName.INFORMASJONSIKKERHET_CATEGORY]: 'AVT',
+  [EListName.CATEGORY]: 'OPK',
+  [EListName.THIRD_PARTY]: 'EP',
+  [EListName.SUBJECT_CATEGORY]: 'PK',
+  [EListName.TEAM]: 'TEAM',
+  [EListName.SYSTEM]: 'SYSTEM',
+  [EListName.TRANSFER_GROUNDS_OUTSIDE_EU]: 'OGR',
+  [EListName.DATA_ACCESS_CLASS]: 'DTK',
+}
+
 // Refers to SENSITIVITY codelist
 export enum ESensitivityLevel {
   ART6 = 'POL',
@@ -54,6 +66,7 @@ export interface ICode {
   code: string
   shortName: string
   description: string
+  organizationNumber?: string | null
   systemType?: ESystemType | null
   source?: string
   parentCode?: string | null

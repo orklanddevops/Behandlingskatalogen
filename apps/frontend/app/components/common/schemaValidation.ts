@@ -8,6 +8,7 @@ import {
   ESystemType,
   ICode,
   NATIONAL_LAW_GDPR_ARTICLES,
+  automaticCodePrefixes,
 } from '@/constants/codelistConstant'
 import { isQualitySystemUrl, qualitySystemLinkLabels } from '@/constants/qualitySystemLinks'
 import {
@@ -297,26 +298,27 @@ export const legalBasisSchema: () => yup.ObjectSchema<ILegalBasisFormValues> = (
     key: yup.string(),
   })
 
-export const codeListSchema = (automaticSystemCode = false): yup.ObjectSchema<ICode> =>
+export const codeListSchema = (automaticCode = false): yup.ObjectSchema<ICode> =>
   yup.object({
     list: yup.mixed<EListName>().required(requiredMessage),
     code: yup
       .string()
       .defined()
-      .when('list', {
-        is: EListName.SYSTEM,
-        then: (schema) =>
-          automaticSystemCode
-            ? schema.default('')
-            : schema.matches(/^(?:[A-Z0-9_]+|SYSTEM-[0-9]+)$/).required(requiredMessage),
-        otherwise: (schema) =>
-          schema
-            .matches(
-              /^[A-Z0-9_]+$/,
-              'Bruk bare store bokstaver (A–Z), tall (0–9) og understrek (_).'
-            )
-            .required(requiredMessage),
+      .when('list', ([list], schema) => {
+        const prefix = automaticCodePrefixes[list as EListName]
+        if (automaticCode && prefix) return schema.default('')
+        return schema
+          .matches(
+            prefix ? new RegExp(`^(?:[A-Z0-9_]+|${prefix}-[0-9]+)$`) : /^[A-Z0-9_]+$/,
+            'Ugyldig kodeformat.'
+          )
+          .required(requiredMessage)
       }),
+    organizationNumber: yup
+      .string()
+      .nullable()
+      .transform((value) => (typeof value === 'string' ? value.replace(/\s/g, '') : value))
+      .matches(/^(?:[0-9]{9})?$/, 'Organisasjonsnummer må bestå av 9 sifre.'),
     systemType: yup.mixed<ESystemType>().oneOf(Object.values(ESystemType)).nullable(),
     shortName: yup.string().required(requiredMessage),
     description: yup.string().required(requiredMessage),

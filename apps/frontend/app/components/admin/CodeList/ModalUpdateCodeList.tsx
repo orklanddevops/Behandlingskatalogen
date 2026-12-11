@@ -3,6 +3,7 @@ import { Field, FieldProps, Form, Formik } from 'formik'
 import { EListName, ESystemType } from '@/constants/codelistConstant'
 import { ICodeListFormValues } from '../../../constants'
 import { codeListSchema } from '../../common/schemaValidation'
+import OrganizationNumberField from './OrganizationNumberField'
 import SystemTypeField from './SystemTypeField'
 
 type TModalUpdateProps = {
@@ -19,6 +20,7 @@ interface ISubmitValues {
   code: string
   shortName?: string
   description?: string
+  organizationNumber?: string | null
   systemType?: ESystemType | null
 }
 
@@ -50,6 +52,7 @@ const UpdateCodeListModal = ({
         <Form>
           <Modal.Body>
             {initialValues.list === EListName.SYSTEM && <SystemTypeField />}
+            {initialValues.list === EListName.THIRD_PARTY && <OrganizationNumberField />}
             <Field name='shortName'>
               {({ field }: FieldProps) => (
                 <TextField
