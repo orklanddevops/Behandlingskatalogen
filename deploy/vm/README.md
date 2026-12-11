@@ -574,3 +574,10 @@ Deploy frontend and backend together. Flyway migration
 existing database. It accepts APPLICATION, SYSTEM and SERVICE for SYSTEM entries.
 API responses include `systemType` when set. Requests that omit the type preserve
 the saved type on update, so older clients do not remove a classification.
+
+## Normalize existing system IDs
+
+For the optional, manual conversion of existing SYSTEM codes to SYSTEM-<number>,
+see [the migration runbook](../../docs/normalize-system-ids.md). The command
+defaults to a read-only preview; apply requires a saved plan, takes a database
+backup and pauses the application while updating references and audit history.

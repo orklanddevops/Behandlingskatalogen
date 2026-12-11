@@ -22,3 +22,6 @@
 
 # Local test files
 test.*
+
+# Local system-ID migration plans and full database backups
+.system-id-migration/
