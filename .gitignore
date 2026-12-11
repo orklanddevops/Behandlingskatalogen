@@ -25,3 +25,6 @@ test.*
 
 # Local system-ID migration plans and full database backups
 .system-id-migration/
+
+# Local code-list normalization reports and full database backups
+.codelist-id-migration/

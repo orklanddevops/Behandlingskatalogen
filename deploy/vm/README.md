@@ -625,3 +625,11 @@ This is format validation, not verification against an external business registr
 The number is independent of EP IDs and is not required to be unique.
 An omitted API field preserves the saved number on update; an explicit empty
 string or null clears it. A number cannot be assigned to a different code list.
+
+## Normalize other local code-list IDs
+
+See [the code-list migration runbook](../../docs/normalize-codelist-ids.md) for
+manual normalization of OBA, AVT, OPK, EP, PK, TEAM, OGR and DTK codes. The command
+defaults to a read-only preview and preserves fixed/external codes, padded existing
+IDs and organization numbers. Apply requires a saved plan, takes a full backup
+and briefly pauses the application. This script does not change SYSTEM IDs.
