@@ -296,13 +296,26 @@ export const legalBasisSchema: () => yup.ObjectSchema<ILegalBasisFormValues> = (
     key: yup.string(),
   })
 
-export const codeListSchema: () => yup.ObjectSchema<ICode> = () =>
+export const codeListSchema = (automaticSystemCode = false): yup.ObjectSchema<ICode> =>
   yup.object({
     list: yup.mixed<EListName>().required(requiredMessage),
     code: yup
       .string()
-      .matches(/^[A-Z0-9_]+$/, 'Bruk bare store bokstaver (A–Z), tall (0–9) og understrek (_).')
-      .required(requiredMessage),
+      .defined()
+      .when('list', {
+        is: EListName.SYSTEM,
+        then: (schema) =>
+          automaticSystemCode
+            ? schema.default('')
+            : schema.matches(/^(?:[A-Z0-9_]+|SYSTEM-[0-9]+)$/).required(requiredMessage),
+        otherwise: (schema) =>
+          schema
+            .matches(
+              /^[A-Z0-9_]+$/,
+              'Bruk bare store bokstaver (A–Z), tall (0–9) og understrek (_).'
+            )
+            .required(requiredMessage),
+      }),
     shortName: yup.string().required(requiredMessage),
     description: yup.string().required(requiredMessage),
     source: yup.string(),

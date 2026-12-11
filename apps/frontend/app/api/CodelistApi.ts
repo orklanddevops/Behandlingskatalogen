@@ -42,6 +42,12 @@ export const replaceCodelistUsage = async (
 }
 
 export const createCodelist = async (code: ICode) => {
+  if (code.list === EListName.SYSTEM && !code.code) {
+    return axios.post<ICode[]>(`${env.pollyBaseUrl}/codelist/system`, {
+      shortName: code.shortName,
+      description: code.description,
+    })
+  }
   return axios.post<ICode[]>(`${env.pollyBaseUrl}/codelist`, [code])
 }
 

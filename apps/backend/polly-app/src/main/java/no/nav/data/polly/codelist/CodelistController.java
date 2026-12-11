@@ -97,6 +97,13 @@ public class CodelistController {
         return CodelistResponse.convertToCodelistResponses(service.save(CodelistRequest.convertToCodelists(requests)));
     }
 
+    @Operation(summary = "Create system with an automatically allocated ID")
+    @PostMapping("/system")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<CodelistResponse> createSystem(@Valid @RequestBody CodelistRequest request) {
+        return List.of(CodelistResponse.buildFrom(service.createSystem(request)));
+    }
+
     @Operation(summary = "Update Codelist")
     @ApiResponse(description = "Codelist updated", content = @Content(array = @ArraySchema(schema = @Schema(implementation = CodelistResponse.class))))
     @PutMapping

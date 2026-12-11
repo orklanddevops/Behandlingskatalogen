@@ -49,27 +49,33 @@ const CreateCodeListModal = ({
           shortName: '',
           description: '',
         }}
-        validationSchema={codeListSchema()}
+        validationSchema={codeListSchema(true)}
       >
         {({ errors, submitForm, isSubmitting }) => (
           <Form>
             <Modal.Body>
-              <Field name='code'>
-                {({ field }: FieldProps) => (
-                  <TextField
-                    type='text'
-                    className='w-full'
-                    {...field}
-                    label='Kode'
-                    description={
-                      list === EListName.NATIONAL_LAW
-                        ? 'Bruk Lovdata-ID som kode, for eksempel LOV_2025_06_20_107.'
-                        : 'Bruk store bokstaver (A–Z), tall (0–9) og understrek (_).'
-                    }
-                    error={errors.code && <ErrorMessage name='code' />}
-                  />
-                )}
-              </Field>
+              {list === EListName.SYSTEM ? (
+                <BodyShort>
+                  System-ID tildeles automatisk ved lagring, for eksempel SYSTEM-123.
+                </BodyShort>
+              ) : (
+                <Field name='code'>
+                  {({ field }: FieldProps) => (
+                    <TextField
+                      type='text'
+                      className='w-full'
+                      {...field}
+                      label='Kode'
+                      description={
+                        list === EListName.NATIONAL_LAW
+                          ? 'Bruk Lovdata-ID som kode, for eksempel LOV_2025_06_20_107.'
+                          : 'Bruk store bokstaver (A–Z), tall (0–9) og understrek (_).'
+                      }
+                      error={errors.code && <ErrorMessage name='code' />}
+                    />
+                  )}
+                </Field>
+              )}
               <Field name='shortName'>
                 {({ field }: FieldProps) => (
                   <TextField

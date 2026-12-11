@@ -46,3 +46,13 @@ test.each(['123', '00123', 'TEAM_2', '2_TEAM'])(
     }
   }
 )
+
+test('systems receive an ID on creation and generated IDs remain editable', () => {
+  const system = { ...createCodelist(), list: EListName.SYSTEM }
+  expect({ ...system, code: '' }).toBeSchema(codeListSchema(true))
+  expect({ ...system, code: '' }).toBeSchemaErrorAt(schema, 'code')
+  expect({ ...system, code: 'SYSTEM-123' }).toBeSchema(schema)
+  expect({ ...createCodelist(), code: '' }).toBeSchemaErrorAt(codeListSchema(true), 'code')
+  expect({ ...createCodelist(), code: 'SYSTEM-123' }).toBeSchemaErrorAt(schema, 'code')
+  expect({ ...system, code: 'SYSTEM-invalid' }).toBeSchemaErrorAt(schema, 'code')
+})

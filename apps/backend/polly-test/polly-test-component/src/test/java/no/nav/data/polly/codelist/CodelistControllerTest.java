@@ -70,6 +70,18 @@ class CodelistControllerTest {
         CodelistStub.initializeCodelist();
     }
 
+    @Test
+    void createsSystemWithoutClientSuppliedCode() throws Exception {
+        var system = createCodelist(ListName.SYSTEM, "SYSTEM-42", "Name", "Description");
+        when(service.createSystem(org.mockito.ArgumentMatchers.any(CodelistRequest.class))).thenReturn(system);
+
+        mvc.perform(post("/codelist/system").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"shortName\":\"Name\",\"description\":\"Description\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$[0].code").value("SYSTEM-42"))
+                .andExpect(jsonPath("$[0].list").value("SYSTEM"));
+    }
+
     @Nested
     class GetMethods {
         @Test

@@ -82,7 +82,9 @@ public class CodelistRequest implements RequestElement {
         if (!update || (getListAsListName() != null && getListAsListName().isOrganisation())) {
             validator.checkIfCodelistIsOfImmutableType(getList());
         }
-        validator.checkCodelistCode(Fields.code, getCode());
+        if (!(getListAsListName() == ListName.SYSTEM && code != null && code.matches("SYSTEM-[0-9]+"))) {
+            validator.checkCodelistCode(Fields.code, getCode());
+        }
         validator.checkBlank(Fields.shortName, getShortName());
         validator.checkBlank(Fields.description, getDescription());
     }

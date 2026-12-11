@@ -543,3 +543,20 @@ The reload applies the server names to an already running HTTPS gateway.
 On the PC, use `node scripts/vm-auth.mjs --update-origins` without `--output`
 to update the generated copy in ~/.config/behandlingskatalogen instead.
 Verify a complete sign-in on each hostname after deployment.
+
+## Automatic IDs for new systems
+
+Creating a SYSTEM entry in code-list administration now only requires a name and
+description. The backend allocates an ID such as `SYSTEM-1` on save. Existing
+system codes and references are preserved.
+
+Deploy frontend and backend together. Flyway migration
+`V1.48__automatic_system_codes.sql` adds a PostgreSQL sequence in the existing
+database and initializes it after the highest existing numeric `SYSTEM-<number>`
+code. Systems continue to be stored in CODELIST; no new system table is created.
+Sequence values are not reused after deletion or rollback, so gaps are expected.
+
+`POST /codelist/system` accepts `shortName` and `description` and returns the
+created code-list entry in an array, with HTTP 201. It uses the existing ADMIN
+authorization for code-list writes. Other categories and clients supplying their
+own codes through `POST /codelist` keep their existing behavior.

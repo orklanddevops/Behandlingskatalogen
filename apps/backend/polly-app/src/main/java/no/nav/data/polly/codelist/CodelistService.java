@@ -1,5 +1,7 @@
 package no.nav.data.polly.codelist;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import no.nav.data.integration.eadm.OrganisationChartStore;
 import no.nav.data.integration.eadm.OrganisationChartUpdated;
@@ -18,6 +20,8 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.util.Assert;
 
 import java.util.List;
@@ -33,6 +37,34 @@ public class CodelistService implements ApplicationListener<ApplicationReadyEven
     private final CodelistRepository codelistRepository;
     private final OrganisationChartStore organisationChartStore;
     private final CodelistRequestValidator codelistRequestValidator; // TODO: Avhengighet utover
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    @Transactional
+    public Codelist createSystem(CodelistRequest request) {
+        // A database sequence allocates distinct IDs across concurrent requests and instances.
+        String code;
+        do {
+            Number number = (Number) entityManager.createNativeQuery("select nextval('system_code_sequence')").getSingleResult();
+            code = "SYSTEM-" + number.longValue();
+        } while (codelistRepository.findByListAndCode(ListName.SYSTEM, code).isPresent());
+
+        request.setList(ListName.SYSTEM.name());
+        request.setCode(code);
+        codelistRequestValidator.validateRequest(List.of(request), false);
+        Codelist system = request.convertToCodelist();
+        // Insert only: an unexpected collision must never overwrite an existing system.
+        entityManager.persist(system);
+        entityManager.flush();
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                CodelistCache.set(system);
+            }
+        });
+        return system;
+    }
 
     @Scheduled(initialDelayString = "${codelist.refresh.initial-delay:PT1M}", fixedRateString = "${codelist.refresh.rate:PT1M}")
     @Transactional
