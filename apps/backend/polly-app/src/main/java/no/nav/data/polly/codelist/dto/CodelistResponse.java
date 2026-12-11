@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 import no.nav.data.common.utils.StreamUtils;
 import no.nav.data.polly.codelist.domain.Codelist;
 import no.nav.data.polly.codelist.domain.ListName;
+import no.nav.data.polly.codelist.domain.SystemType;
 
 import java.util.Collection;
 import java.util.List;
@@ -25,6 +26,9 @@ public class CodelistResponse {
     private String code;
     private String shortName;
     private String description;
+
+    @JsonInclude(Include.NON_NULL)
+    private SystemType systemType;
 
     @JsonInclude(Include.NON_NULL)
     private String source;
@@ -54,6 +58,7 @@ public class CodelistResponse {
                 .code(cl.getCode())
                 .shortName(cl.getShortName())
                 .description(cl.getDescription())
+                .systemType(cl.getSystemType())
                 .source(cl.getSource())
                 .parentCode(cl.getParentCode())
                 .build();

@@ -1,7 +1,9 @@
 import { Button, Modal, TextField, Textarea } from '@navikt/ds-react'
 import { Field, FieldProps, Form, Formik } from 'formik'
+import { EListName, ESystemType } from '@/constants/codelistConstant'
 import { ICodeListFormValues } from '../../../constants'
 import { codeListSchema } from '../../common/schemaValidation'
+import SystemTypeField from './SystemTypeField'
 
 type TModalUpdateProps = {
   title: string
@@ -17,6 +19,7 @@ interface ISubmitValues {
   code: string
   shortName?: string
   description?: string
+  systemType?: ESystemType | null
 }
 
 const UpdateCodeListModal = ({
@@ -46,6 +49,7 @@ const UpdateCodeListModal = ({
       {(formik) => (
         <Form>
           <Modal.Body>
+            {initialValues.list === EListName.SYSTEM && <SystemTypeField />}
             <Field name='shortName'>
               {({ field }: FieldProps) => (
                 <TextField

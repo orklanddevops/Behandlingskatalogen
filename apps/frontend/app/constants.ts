@@ -1,4 +1,4 @@
-import { EListName, ICode } from './constants/codelistConstant'
+import { EListName, ESystemType, ICode } from './constants/codelistConstant'
 import { TQualitySystemLinks } from './constants/qualitySystemLinks'
 import { ICodelistProps } from './provider/kodeverkProvider'
 import { TColumnCompares } from './util/hooks'
@@ -563,6 +563,7 @@ export interface IGetParsedOptionsFilterOutSelectedProps {
 }
 
 export interface ICodeListFormValues {
+  systemType?: ESystemType | null
   list: string
   code: string
   shortName?: string
@@ -592,6 +593,7 @@ export interface IMember {
 }
 
 export interface ICodeListFormValues {
+  systemType?: ESystemType | null
   list: string
   code: string
   shortName?: string

@@ -37,11 +37,24 @@ interface IList {
   [name: string]: ICode[]
 }
 
+export enum ESystemType {
+  APPLICATION = 'APPLICATION',
+  SYSTEM = 'SYSTEM',
+  SERVICE = 'SERVICE',
+}
+
+export const systemTypeLabels: Record<ESystemType, string> = {
+  [ESystemType.APPLICATION]: 'App/applikasjon',
+  [ESystemType.SYSTEM]: 'System',
+  [ESystemType.SERVICE]: 'Tjeneste',
+}
+
 export interface ICode {
   list: EListName
   code: string
   shortName: string
   description: string
+  systemType?: ESystemType | null
   source?: string
   parentCode?: string | null
   invalidCode?: boolean

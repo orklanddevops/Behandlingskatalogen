@@ -10,6 +10,7 @@ import no.nav.data.common.validator.FieldValidator;
 import no.nav.data.common.validator.RequestElement;
 import no.nav.data.polly.codelist.domain.Codelist;
 import no.nav.data.polly.codelist.domain.ListName;
+import no.nav.data.polly.codelist.domain.SystemType;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
@@ -28,6 +29,7 @@ public class CodelistRequest implements RequestElement {
     private String code;
     private String shortName;
     private String description;
+    private String systemType;
 
     private boolean update;
     private int requestIndex;
@@ -38,6 +40,7 @@ public class CodelistRequest implements RequestElement {
                 .code(code)
                 .shortName(shortName)
                 .description(description)
+                .systemType(systemType == null ? null : SystemType.valueOf(systemType))
                 .build();
     }
     
@@ -74,6 +77,7 @@ public class CodelistRequest implements RequestElement {
         setCode(toUpperCaseAndTrim(code));
         setShortName(StringUtils.trim(shortName));
         setDescription(StringUtils.trim(description));
+        setSystemType(StringUtils.upperCase(StringUtils.trimToNull(systemType)));
     }
 
     @Override
@@ -84,6 +88,13 @@ public class CodelistRequest implements RequestElement {
         }
         if (!(getListAsListName() == ListName.SYSTEM && code != null && code.matches("SYSTEM-[0-9]+"))) {
             validator.checkCodelistCode(Fields.code, getCode());
+        }
+        if (systemType != null) {
+            if (getListAsListName() != ListName.SYSTEM) {
+                validator.addError(Fields.systemType, systemType, "systemTypeNotAllowed", "Type kan bare angis for systemoppføringer.");
+            } else {
+                validator.checkEnum(Fields.systemType, systemType, SystemType.class);
+            }
         }
         validator.checkBlank(Fields.shortName, getShortName());
         validator.checkBlank(Fields.description, getDescription());

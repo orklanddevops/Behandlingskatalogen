@@ -1,8 +1,9 @@
 import { BodyShort, Button, Modal, TextField, Textarea } from '@navikt/ds-react'
 import { ErrorMessage, Field, FieldProps, Form, Formik } from 'formik'
-import { EListName } from '@/constants/codelistConstant'
+import { EListName, ESystemType } from '@/constants/codelistConstant'
 import { ICodeListFormValues } from '../../../constants'
 import { codeListSchema } from '../../common/schemaValidation'
+import SystemTypeField from './SystemTypeField'
 
 type TModalCreateProps = {
   title: string
@@ -18,6 +19,7 @@ interface ISubmitValues {
   code: string
   shortName: string
   description: string
+  systemType?: ESystemType | null
 }
 
 const CreateCodeListModal = ({
@@ -48,6 +50,7 @@ const CreateCodeListModal = ({
           code: '',
           shortName: '',
           description: '',
+          systemType: list === EListName.SYSTEM ? ESystemType.SYSTEM : undefined,
         }}
         validationSchema={codeListSchema(true)}
       >
@@ -76,6 +79,7 @@ const CreateCodeListModal = ({
                   )}
                 </Field>
               )}
+              {list === EListName.SYSTEM && <SystemTypeField />}
               <Field name='shortName'>
                 {({ field }: FieldProps) => (
                   <TextField

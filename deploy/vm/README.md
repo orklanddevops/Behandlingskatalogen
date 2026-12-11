@@ -560,3 +560,17 @@ Sequence values are not reused after deletion or rollback, so gaps are expected.
 created code-list entry in an array, with HTTP 201. It uses the existing ADMIN
 authorization for code-list writes. Other categories and clients supplying their
 own codes through `POST /codelist` keep their existing behavior.
+
+## System types
+
+SYSTEM entries can be classified as **App/applikasjon**, **System** or **Tjeneste**
+in code-list administration, both on creation and when editing. New entries
+default to System in the form. Existing entries remain unclassified until edited.
+The type is shown in the administration table and on the system detail page.
+All types retain the same automatic `SYSTEM-<number>` IDs and existing references.
+
+Deploy frontend and backend together. Flyway migration
+`V1.49__system_type.sql` adds the nullable `system_type` column to CODELIST in the
+existing database. It accepts APPLICATION, SYSTEM and SERVICE for SYSTEM entries.
+API responses include `systemType` when set. Requests that omit the type preserve
+the saved type on update, so older clients do not remove a classification.

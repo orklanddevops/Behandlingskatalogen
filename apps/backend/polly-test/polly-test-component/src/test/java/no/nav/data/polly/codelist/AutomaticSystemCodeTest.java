@@ -6,6 +6,7 @@ import no.nav.data.common.exceptions.ValidationException;
 import no.nav.data.integration.eadm.OrganisationChartStore;
 import no.nav.data.polly.codelist.domain.Codelist;
 import no.nav.data.polly.codelist.domain.ListName;
+import no.nav.data.polly.codelist.domain.SystemType;
 import no.nav.data.polly.codelist.dto.CodelistRequest;
 import no.nav.data.polly.codelist.dto.CodelistRequestValidator;
 import org.junit.jupiter.api.AfterEach;
@@ -51,11 +52,12 @@ class AutomaticSystemCodeTest {
         when(query.getSingleResult()).thenReturn(41L, 42L);
         when(repository.findByListAndCode(ListName.SYSTEM, "SYSTEM-41")).thenReturn(Optional.of(existing));
         var request = CodelistRequest.builder().list("TEAM").code("USER_INPUT")
-                .shortName("  New system  ").description(" Description ").build();
+                .shortName("  New system  ").description(" Description ").systemType("SERVICE").build();
 
         Codelist result = service.createSystem(request);
 
         assertThat(result.getCode()).isEqualTo("SYSTEM-42");
+        assertThat(result.getSystemType()).isEqualTo(SystemType.SERVICE);
         assertThat(result.getList()).isEqualTo(ListName.SYSTEM);
         assertThat(result.getShortName()).isEqualTo("New system");
         assertThat(existing.getShortName()).isEqualTo("Existing");

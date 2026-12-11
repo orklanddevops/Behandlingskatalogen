@@ -1,4 +1,4 @@
-import { EListName, ICode } from '@/constants/codelistConstant'
+import { EListName, ESystemType, ICode } from '@/constants/codelistConstant'
 import { codeListSchema } from '../../components/common/schemaValidation'
 import '../config/schemaValidator'
 
@@ -55,4 +55,13 @@ test('systems receive an ID on creation and generated IDs remain editable', () =
   expect({ ...createCodelist(), code: '' }).toBeSchemaErrorAt(codeListSchema(true), 'code')
   expect({ ...createCodelist(), code: 'SYSTEM-123' }).toBeSchemaErrorAt(schema, 'code')
   expect({ ...system, code: 'SYSTEM-invalid' }).toBeSchemaErrorAt(schema, 'code')
+})
+
+test('system type accepts the three supported values and preserves unclassified records', () => {
+  const system = { ...createCodelist(), list: EListName.SYSTEM }
+  for (const systemType of Object.values(ESystemType)) {
+    expect({ ...system, systemType }).toBeSchema(schema)
+  }
+  expect({ ...system, systemType: null }).toBeSchema(schema)
+  expect({ ...system, systemType: 'OTHER' }).toBeSchemaErrorAt(schema, 'systemType')
 })

@@ -3,7 +3,7 @@ import { useParams } from 'next/navigation'
 import { act } from 'react'
 import { Root, createRoot } from 'react-dom/client'
 import CodeListPage from '../../components/admin/CodeList/CodelistPage'
-import { EListName, IAllCodelists } from '../../constants/codelistConstant'
+import { EListName, ESystemType, IAllCodelists } from '../../constants/codelistConstant'
 import { CodelistContext, ICodelistProps } from '../../provider/kodeverkProvider'
 import { IUserContext, UserContext } from '../../provider/userProvider'
 
@@ -33,12 +33,18 @@ afterEach(async () => {
   await act(async () => root.unmount())
   container.remove()
 })
-async function render(list: string) {
+async function render(list: string, systemType?: ESystemType) {
   jest.mocked(useParams).mockReturnValue({ listname: list })
   const lists: IAllCodelists = {
     codelist: {
       [list]: [
-        { list: list as EListName, code: '1', shortName: 'Example', description: 'Example' },
+        {
+          list: list as EListName,
+          code: '1',
+          shortName: 'Example',
+          description: 'Example',
+          systemType,
+        },
       ],
     },
   }
@@ -84,4 +90,15 @@ test('obsolete processor code category points to processor management without of
     'Databehandlere og leverandører'
   )
   expect(container.textContent).not.toContain('Example')
+})
+
+test.each([
+  [ESystemType.APPLICATION, 'App/applikasjon'],
+  [ESystemType.SYSTEM, 'System'],
+  [ESystemType.SERVICE, 'Tjeneste'],
+  [undefined, 'Ikke angitt'],
+] as const)('system administration displays type %s', async (type, label) => {
+  await render(EListName.SYSTEM, type)
+  expect(container.textContent).toContain('Type')
+  expect(container.textContent).toContain(label)
 })

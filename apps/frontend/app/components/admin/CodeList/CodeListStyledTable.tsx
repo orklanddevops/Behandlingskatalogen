@@ -4,7 +4,12 @@ import { DocPencilIcon, GlassesIcon, TrashIcon } from '@navikt/aksel-icons'
 import { Button, SortState, Table, Tooltip } from '@navikt/ds-react'
 import axios from 'axios'
 import { useEffect, useState } from 'react'
-import { ICode, isOrganisationList } from '@/constants/codelistConstant'
+import {
+  EListName,
+  ICode,
+  isOrganisationList,
+  systemTypeLabels,
+} from '@/constants/codelistConstant'
 import { deleteCodelist, getCodelistUsage, updateCodelist } from '../../../api/GetAllApi'
 import { ICodeListFormValues, ICodeUsage } from '../../../constants'
 import { handleSort, sortTableData } from '../../../util/handleTableSort'
@@ -78,6 +83,8 @@ const CodeListTable = ({ tableData, refresh }: TTableCodelistProps) => {
     }
   }
 
+  const showSystemType = tableData.some((code) => code.list === EListName.SYSTEM)
+
   const sortedData: ICode[] = sortTableData(tableData, comparator, 'code', sort)
 
   return (
@@ -96,6 +103,7 @@ const CodeListTable = ({ tableData, refresh }: TTableCodelistProps) => {
             <Table.ColumnHeader sortKey='navn' className='w-[25%]' sortable>
               Navn
             </Table.ColumnHeader>
+            {showSystemType && <Table.ColumnHeader>Type</Table.ColumnHeader>}
             <Table.ColumnHeader className='w-1/2 break-all'>Beskrivelse</Table.ColumnHeader>
             <Table.ColumnHeader aria-hidden />
           </Table.Row>
@@ -105,6 +113,11 @@ const CodeListTable = ({ tableData, refresh }: TTableCodelistProps) => {
             <Table.Row key={index}>
               <Table.DataCell className='w-[15%] break-all'> {row.code}</Table.DataCell>
               <Table.DataCell>{row.shortName}</Table.DataCell>
+              {showSystemType && (
+                <Table.DataCell>
+                  {row.systemType ? systemTypeLabels[row.systemType] : 'Ikke angitt'}
+                </Table.DataCell>
+              )}
               <Table.DataCell className='w-[15%] break-all'>{row.description}</Table.DataCell>
               <Table.DataCell>
                 <div className='flex justify-end w-full'>
@@ -161,6 +174,7 @@ const CodeListTable = ({ tableData, refresh }: TTableCodelistProps) => {
             code: selectedCode.code ?? '',
             shortName: selectedCode.shortName ?? '',
             description: selectedCode.description ?? '',
+            systemType: selectedCode.systemType,
           }}
           isOpen={showEditModal}
           onClose={() => {

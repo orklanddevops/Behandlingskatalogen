@@ -73,13 +73,17 @@ class CodelistControllerTest {
     @Test
     void createsSystemWithoutClientSuppliedCode() throws Exception {
         var system = createCodelist(ListName.SYSTEM, "SYSTEM-42", "Name", "Description");
+        system.setSystemType(no.nav.data.polly.codelist.domain.SystemType.APPLICATION);
         when(service.createSystem(org.mockito.ArgumentMatchers.any(CodelistRequest.class))).thenReturn(system);
 
         mvc.perform(post("/codelist/system").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"shortName\":\"Name\",\"description\":\"Description\"}"))
+                        .content("{\"shortName\":\"Name\",\"description\":\"Description\",\"systemType\":\"APPLICATION\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$[0].code").value("SYSTEM-42"))
-                .andExpect(jsonPath("$[0].list").value("SYSTEM"));
+                .andExpect(jsonPath("$[0].list").value("SYSTEM"))
+                .andExpect(jsonPath("$[0].systemType").value("APPLICATION"));
+        verify(service).createSystem(org.mockito.ArgumentMatchers.argThat(request ->
+                "APPLICATION".equals(request.getSystemType())));
     }
 
     @Nested

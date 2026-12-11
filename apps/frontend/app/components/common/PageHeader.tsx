@@ -3,7 +3,7 @@
 import { ExternalLinkIcon } from '@navikt/aksel-icons'
 import { Heading, Label, Link, Loader } from '@navikt/ds-react'
 import { useContext, useEffect, useState } from 'react'
-import { EListName } from '@/constants/codelistConstant'
+import { EListName, systemTypeLabels } from '@/constants/codelistConstant'
 import { CodelistContext } from '@/provider/kodeverkProvider'
 import { theme } from '@/util/theme'
 import { getTeam } from '../../api/GetAllApi'
@@ -69,8 +69,10 @@ export const PageHeader = (props: IPageHeaderProps) => {
     else if (section === ESection.department) return ''
     else if (section === ESection.team) return 'Team'
     else if (section === ESection.seksjon) return 'Avdeling'
-    else if (section === ESection.system) return 'System'
-    else if (section === ESection.processor) return 'Databehandler'
+    else if (section === ESection.system) {
+      const type = codelistUtils.getCode(EListName.SYSTEM, code)?.systemType
+      return type ? systemTypeLabels[type] : 'Type: Ikke angitt'
+    } else if (section === ESection.processor) return 'Databehandler'
     else if (section === ESection.thirdparty) return 'Felles behandlingsansvarlig med ekstern part}'
     return 'Overordnet behandlingsaktivitet'
   }

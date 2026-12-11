@@ -5,6 +5,7 @@ import {
   DESCRIPTION_GDPR_ARTICLES,
   EListName,
   ESensitivityLevel,
+  ESystemType,
   ICode,
   NATIONAL_LAW_GDPR_ARTICLES,
 } from '@/constants/codelistConstant'
@@ -316,6 +317,7 @@ export const codeListSchema = (automaticSystemCode = false): yup.ObjectSchema<IC
             )
             .required(requiredMessage),
       }),
+    systemType: yup.mixed<ESystemType>().oneOf(Object.values(ESystemType)).nullable(),
     shortName: yup.string().required(requiredMessage),
     description: yup.string().required(requiredMessage),
     source: yup.string(),

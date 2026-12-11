@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { EListName } from '../constants/codelistConstant'
+import { EListName, ESystemType } from '../constants/codelistConstant'
 import { createCodelist } from './CodelistApi'
 
 jest.mock('axios')
@@ -9,10 +9,12 @@ test('creates a system using server-side ID allocation', async () => {
   await createCodelist({
     list: EListName.SYSTEM,
     code: '',
+    systemType: ESystemType.SERVICE,
     shortName: 'System',
     description: 'Description',
   })
   expect(axios.post).toHaveBeenCalledWith(expect.stringMatching(/\/codelist\/system$/), {
+    systemType: ESystemType.SERVICE,
     shortName: 'System',
     description: 'Description',
   })

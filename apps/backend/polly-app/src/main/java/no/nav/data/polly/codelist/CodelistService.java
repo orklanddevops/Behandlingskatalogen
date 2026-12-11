@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import no.nav.data.common.exceptions.CodelistNotFoundException;
 import no.nav.data.polly.codelist.domain.Codelist;
 import no.nav.data.polly.codelist.domain.ListName;
+import no.nav.data.polly.codelist.domain.SystemType;
 import no.nav.data.polly.codelist.dto.CodelistRequest;
 import no.nav.data.polly.codelist.dto.CodelistRequestValidator;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -101,6 +102,10 @@ public class CodelistService implements ApplicationListener<ApplicationReadyEven
         Codelist codelist = byListAndCode.get(); // All request are validated at this point
         codelist.setShortName(request.getShortName());
         codelist.setDescription(request.getDescription());
+        // Older API clients omit the type when editing names/descriptions.
+        if (request.getSystemType() != null) {
+            codelist.setSystemType(SystemType.valueOf(request.getSystemType()));
+        }
         return codelist;
     }
 

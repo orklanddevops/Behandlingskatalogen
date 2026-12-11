@@ -45,6 +45,10 @@ public class Codelist extends Auditable {
     @Column(name = "DESCRIPTION")
     private String description;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "SYSTEM_TYPE")
+    private SystemType systemType;
+
     @Transient
     private String source;
 
