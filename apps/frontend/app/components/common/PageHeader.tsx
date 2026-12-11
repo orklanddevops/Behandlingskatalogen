@@ -71,7 +71,7 @@ export const PageHeader = (props: IPageHeaderProps) => {
     else if (section === ESection.seksjon) return 'Avdeling'
     else if (section === ESection.system) {
       const type = codelistUtils.getCode(EListName.SYSTEM, code)?.systemType
-      return type ? systemTypeLabels[type] : 'Type: Ikke angitt'
+      return 'Type: ' + (type ? systemTypeLabels[type] : 'Ikke angitt')
     } else if (section === ESection.processor) return 'Databehandler'
     else if (section === ESection.thirdparty) return 'Felles behandlingsansvarlig med ekstern part}'
     return 'Overordnet behandlingsaktivitet'
