@@ -37,12 +37,22 @@ test.each([
           legalBasisForm={{
             gdpr: 'ART61C',
             nationalLaw: code,
-            description: '§ 1-1 og kapittel 2',
+            description: '§ 1-1 om mineralressurser og kapittel 2',
           }}
           codelistUtils={utils}
         />
       )
     )
+    const rows = Array.from(container.firstElementChild!.children)
+    expect(rows).toHaveLength(3)
+    expect(rows[0].textContent).toBe('Art. 6(1)c')
+    expect(rows[1].textContent).toBe(name)
+    expect(rows[2].textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      '§ 1-1 om mineralressurser og Kapittel 2'
+    )
+    expect(rows[0].querySelector('a')).toBeNull()
+    expect(rows[1].querySelectorAll('a')).toHaveLength(1)
+    expect(rows[2].querySelectorAll('a')).toHaveLength(2)
     const links = Array.from(container.querySelectorAll('a'))
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       url,
@@ -83,6 +93,79 @@ test('law without a known Lovdata address remains readable as plain text', async
     expect(container.textContent).toContain('Ukjent lov')
     expect(container.textContent).toContain('§ 2')
     expect(container.querySelector('a')).toBeNull()
+  } finally {
+    await act(async () => root.unmount())
+  }
+})
+
+test.each([
+  ['ART61C', '', undefined, ['Art. 6(1)c']],
+  ['ART61C', 'UNKNOWN', undefined, ['Art. 6(1)c', 'Ukjent lov']],
+  ['', '', 'Egen forklaring', ['Egen forklaring']],
+])(
+  'missing fields do not leave empty rows (%s, %s, %s)',
+  async (gdpr, nationalLaw, description, expected) => {
+    ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+    const container = document.createElement('div')
+    const root = createRoot(container)
+    const utils = {
+      valid: () => false,
+      getShortname: (list: EListName) =>
+        list === EListName.NATIONAL_LAW ? 'Ukjent lov' : 'Art. 6(1)c',
+      getDescription: () => '',
+    } as unknown as ICodelistProps
+    try {
+      await act(async () =>
+        root.render(
+          <LegalBasisView
+            legalBasisForm={{ gdpr, nationalLaw, description }}
+            codelistUtils={utils}
+          />
+        )
+      )
+      expect(
+        Array.from(container.firstElementChild!.children).map((row) => row.textContent)
+      ).toEqual(expected)
+    } finally {
+      await act(async () => root.unmount())
+    }
+  }
+)
+
+test('multiple laws retain their own paragraph links under one GDPR heading', async () => {
+  ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+  const container = document.createElement('div')
+  const root = createRoot(container)
+  const utils = {
+    getShortname: (list: EListName, code: string) =>
+      list === EListName.GDPR_ARTICLE ? 'Art. 6(1)c' : code,
+    getDescription: () => '',
+  } as unknown as ICodelistProps
+  try {
+    await act(async () =>
+      root.render(
+        <LegalBasisView
+          legalBasisForm={{
+            gdpr: 'ART61C',
+            supplementaryLaws: [
+              { nationalLaw: 'LOV_2021_06_18_97', description: '§ 2-1 Første hjemmel' },
+              { nationalLaw: 'FORSKRIFT_2020_01_01_1', description: '§ 3 Andre hjemmel' },
+            ],
+          }}
+          codelistUtils={utils}
+        />
+      )
+    )
+    expect(Array.from(container.firstElementChild!.children)).toHaveLength(5)
+    expect(container.textContent?.match(/Art\. 6\(1\)c/g)).toHaveLength(1)
+    expect(
+      Array.from(container.querySelectorAll('a')).map((link) => link.getAttribute('href'))
+    ).toEqual([
+      'https://lovdata.no/lov/2021-06-18-97',
+      'https://lovdata.no/lov/2021-06-18-97/§2-1',
+      'https://lovdata.no/forskrift/2020-01-01-1',
+      'https://lovdata.no/forskrift/2020-01-01-1/§3',
+    ])
   } finally {
     await act(async () => root.unmount())
   }

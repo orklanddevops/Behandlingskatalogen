@@ -1,6 +1,8 @@
 package no.nav.data.polly.legalbasis.domain;
 
 import jakarta.validation.constraints.NotNull;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -23,8 +25,25 @@ public class LegalBasis implements Serializable {
     private String nationalLaw;
     private String description;
 
+    private List<SupplementaryLaw> supplementaryLaws;
+
+    @JsonIgnore
+    public List<SupplementaryLaw> getEffectiveSupplementaryLaws() {
+        if (supplementaryLaws != null) return supplementaryLaws;
+        return nationalLaw == null || nationalLaw.isBlank() ? List.of()
+                : List.of(new SupplementaryLaw(nationalLaw, description));
+    }
+
     public LegalBasisResponse convertToResponse() {
-        return new LegalBasisResponse(gdprCodelistResponse(), nationalLawCodelistResponse(), description);
+        return LegalBasisResponse.builder()
+                .gdpr(gdprCodelistResponse())
+                .nationalLaw(nationalLawCodelistResponse())
+                .description(description)
+                .supplementaryLaws(getEffectiveSupplementaryLaws().stream()
+                        .map(law -> new LegalBasisResponse.SupplementaryLawResponse(
+                                CodelistStaticService.getCodelistResponse(ListName.NATIONAL_LAW, law.getNationalLaw()),
+                                law.getDescription())).toList())
+                .build();
     }
 
     private CodelistResponse gdprCodelistResponse() {

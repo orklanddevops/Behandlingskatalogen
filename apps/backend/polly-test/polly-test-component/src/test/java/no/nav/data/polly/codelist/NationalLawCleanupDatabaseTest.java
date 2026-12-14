@@ -14,6 +14,13 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.postgresql.ds.PGSimpleDataSource;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import no.nav.data.polly.process.domain.repo.ProcessRepositoryImpl;
+import no.nav.data.polly.process.domain.repo.ProcessRepository;
+import no.nav.data.polly.policy.domain.PolicyRepositoryImpl;
+import no.nav.data.polly.policy.domain.PolicyRepository;
+import no.nav.data.polly.disclosure.domain.DisclosureRepositoryImpl;
+import no.nav.data.polly.disclosure.domain.DisclosureRepository;
 import org.springframework.orm.jpa.*;
 import org.springframework.orm.jpa.vendor.HibernateJpaDialect;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -56,7 +63,7 @@ class NationalLawCleanupDatabaseTest {
                 create table policy (id text primary key, data jsonb);
                 create table disclosure (id text primary key, data jsonb);
                 """);
-        for (String file : List.of("V1.51__lovdata_search_and_import.sql", "V1.52__national_law_reference_guard.sql")) {
+        for (String file : List.of("V1.51__lovdata_search_and_import.sql", "V1.52__national_law_reference_guard.sql", "V1.53__multiple_supplementary_laws.sql")) {
             jdbc.execute(Files.readString(Path.of("../../polly-app/src/main/resources/db/migration/" + file)));
         }
         previousAudit = (AuditVersionRepository) ReflectionTestUtils.getField(AuditVersionListener.class, "repository");
@@ -204,4 +211,66 @@ class NationalLawCleanupDatabaseTest {
         assertThat(count()).isEqualTo(1);
         verifyNoInteractions(audit);
     }
+    @Test void cleanupAndAllUsageQueriesFindEverySupplementaryLawWithoutChangingLegacyData() {
+        for (String code : List.of("LEGACY", "FIRST", "SECOND", "UNUSED")) law(code);
+        reference("process", "legacy", "LEGACY");
+        String original = jdbc.queryForObject("select data::text from process where id='legacy'", String.class);
+        for (String table : List.of("process", "policy", "disclosure")) {
+            jdbc.update("insert into " + table + "(id,data) values ('multi',?::jsonb)", """
+                    {"legalBases":[{"gdpr":"ART61C","supplementaryLaws":[
+                        {"nationalLaw":"FIRST","description":"§ 1 Første"},
+                        {"nationalLaw":"SECOND","description":"§ 2 Andre"}]}]}
+                    """);
+            // Real repository SQL is exercised against UUID IDs as in production.
+            jdbc.execute("alter table " + table + " add column " + table + "_id uuid");
+            jdbc.update("update " + table + " set " + table + "_id=? where id='multi'", UUID.fromString("00000000-0000-0000-0000-000000000001"));
+        }
+        var named = new NamedParameterJdbcTemplate(dataSource);
+        var processes = mock(ProcessRepository.class);
+        var policies = mock(PolicyRepository.class);
+        var disclosures = mock(DisclosureRepository.class);
+        new ProcessRepositoryImpl(named, processes).findByNationalLaw("SECOND");
+        new PolicyRepositoryImpl(named, policies).findByNationalLaw("SECOND");
+        new DisclosureRepositoryImpl(named, disclosures).findByNationalLaw("SECOND");
+        List<UUID> ids = List.of(UUID.fromString("00000000-0000-0000-0000-000000000001"));
+        verify(processes).findAllById(ids);
+        verify(policies).findAllById(ids);
+        verify(disclosures).findAllById(ids);
+        var plan = preview();
+        assertThat(plan.candidates()).extracting(NationalLawCleanupService.Entry::code).containsExactly("UNUSED");
+        assertThat(delete(plan.token()).deleted()).isEqualTo(1);
+        assertThat(count()).isEqualTo(3);
+        assertThat(jdbc.queryForObject("select data::text from process where id='legacy'", String.class)).isEqualTo(original);
+    }
+
+    @Test void newReferenceInSecondSupplementaryLawInvalidatesPreviewAndStaleWritersAreRejected() {
+        law("FIRST"); law("SECOND");
+        String token = preview().token();
+        jdbc.update("insert into policy values ('multi',?::jsonb)", """
+                {"legalBases":[{"supplementaryLaws":[{"nationalLaw":"FIRST"},{"nationalLaw":"SECOND"}]}]}
+                """);
+        assertThatThrownBy(() -> delete(token)).isInstanceOf(ResponseStatusException.class);
+        jdbc.execute("delete from policy");
+        assertThat(delete(preview().token()).deleted()).isEqualTo(2);
+        for (String table : List.of("process", "policy", "disclosure")) {
+            assertThatThrownBy(() -> jdbc.update("insert into " + table + " values ('stale',?::jsonb)", """
+                    {"legalBases":[{"supplementaryLaws":[{"nationalLaw":"SECOND"}]}]}
+                    """)).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
+        }
+    }
+
+    @Test void malformedSupplementaryLawFieldsStopCleanup() {
+        law("A");
+        jdbc.execute("alter table process disable trigger process_national_law_guard");
+        for (String json : List.of(
+                "{\"legalBases\":[{\"supplementaryLaws\":{\"nationalLaw\":\"A\"}}]}",
+                "{\"legalBases\":[{\"supplementaryLaws\":[null]}]}",
+                "{\"legalBases\":[{\"supplementaryLaws\":[{\"nationalLaw\":123}]}]}")) {
+            jdbc.execute("delete from process");
+            jdbc.update("insert into process values ('bad',?::jsonb)", json);
+            assertThatThrownBy(this::preview).isInstanceOf(RuntimeException.class);
+            assertThat(count()).isEqualTo(1);
+        }
+    }
+
 }

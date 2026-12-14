@@ -270,8 +270,14 @@ export interface IDpRetention {
   retentionStart?: string
 }
 
+export interface ISupplementaryLawFormValues {
+  nationalLaw: string
+  description?: string
+}
+
 export interface ILegalBasisFormValues {
   gdpr?: string
+  supplementaryLaws?: ISupplementaryLawFormValues[]
   nationalLaw?: string
   description?: string
   key?: string
@@ -285,6 +291,7 @@ export interface ITerm {
 
 export interface ILegalBasis {
   gdpr: ICode
+  supplementaryLaws?: { nationalLaw: ICode; description?: string }[]
   nationalLaw?: ICode
   description?: string
 }

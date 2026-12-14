@@ -30,8 +30,8 @@ public class DisclosureRepositoryImpl implements DisclosureRepositoryCustom {
 
     @Override
     public List<Disclosure> findByNationalLaw(String nationalLaw) {
-        var resp = jdbcTemplate.queryForList("select disclosure_id from disclosure where data #>'{legalBases}' @> :nationalLaw::jsonb",
-                new MapSqlParameterSource().addValue("nationalLaw", String.format("[{\"nationalLaw\": \"%s\"}]", nationalLaw)));
+        var resp = jdbcTemplate.queryForList("select disclosure_id from disclosure where EXISTS (SELECT 1 FROM national_law_codes(data) AS law_code WHERE law_code = :nationalLaw)",
+                new MapSqlParameterSource().addValue("nationalLaw", nationalLaw));
         return getDisclosures(resp);
     }
 

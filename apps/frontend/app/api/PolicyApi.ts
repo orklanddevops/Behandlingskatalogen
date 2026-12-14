@@ -9,6 +9,7 @@ import {
   IPolicyFormValues,
 } from '../constants'
 import { env } from '../util/env'
+import { legalBasisToFormValue } from '../util/legalBasis'
 
 export const getPoliciesForInformationType = async (informationTypeId: string) => {
   return (
@@ -62,9 +63,7 @@ const mapPolicyFromForm = (values: IPolicyFormValues) => {
 
 export const convertLegalBasesToFormValues = (legalBases?: ILegalBasis[]) =>
   (legalBases || []).map((legalBasis) => ({
-    gdpr: legalBasis.gdpr && legalBasis.gdpr.code,
-    nationalLaw: (legalBasis.nationalLaw && legalBasis.nationalLaw.code) || undefined,
-    description: legalBasis.description || undefined,
+    ...legalBasisToFormValue(legalBasis),
     key: shortid.generate(),
   }))
 

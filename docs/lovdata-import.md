@@ -114,6 +114,8 @@ slettet lov fjernes, slik at loven kan importeres igjen ved behov. Den nattlige
 oppdateringen importerer ikke slettede lover automatisk på nytt.
 
 Flyway V1.52 legger til databasekontroll av nye lovreferanser i JSON-feltene.
+V1.53 utvider samme kontroll til flere supplerende hjemler per behandlingsgrunnlag
+(se [flere supplerende hjemler](multiple-supplementary-laws.md)).
 Dette hindrer at en samtidig lagring med en gammel buffer legger til en lov
 som nettopp er slettet. Eksisterende historiske referanser til manglende koder
 endres ikke og blokkerer ikke uvedkommende redigeringer. Feilformede lovfelt
@@ -123,7 +125,7 @@ administratoren hente ny forhåndsvisning og prøve igjen.
 ## Utrulling og innstillinger
 
 Sett i drift både frontend og backend med vanlig `npm run update`. Flyway kjører
-V1.51 og V1.52 automatisk. Ingen gamle migrasjoner skal kjøres på nytt. Etter utrulling
+V1.51–V1.53 automatisk. Ingen gamle migrasjoner skal kjøres på nytt. Etter utrulling
 kontrolleres status på import-siden og et søk etter et kjent regelverk.
 
 Compose-oppsettet støtter disse valgene i `.env.vm`:

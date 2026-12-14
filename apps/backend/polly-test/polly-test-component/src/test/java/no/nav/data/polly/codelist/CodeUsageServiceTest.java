@@ -80,6 +80,36 @@ class CodeUsageServiceTest {
         assertThat(existing.getData().getDataAccessClass()).isEqualTo("OPEN");
     }
 
+    @Test
+    void replacingNationalLawUpdatesLegacyAndEverySupplementaryReferenceWithoutChangingDescriptions() {
+        var processes = mock(ProcessRepository.class);
+        var service = new CodeUsageService(processes, mock(DpProcessRepository.class),
+                mock(PolicyRepository.class), mock(InformationTypeRepository.class), mock(DisclosureRepository.class),
+                mock(DocumentRepository.class), mock(ProcessorRepository.class), mock(CodelistRequestValidator.class),
+                mock(SystemInformationRepository.class));
+        var legacy = no.nav.data.polly.legalbasis.domain.LegalBasis.builder()
+                .gdpr("ART61C").nationalLaw("OLD").description("§ 1 Original").build();
+        var modern = no.nav.data.polly.legalbasis.domain.LegalBasis.builder().gdpr("ART92G").supplementaryLaws(List.of(
+                new no.nav.data.polly.legalbasis.domain.SupplementaryLaw("OTHER", "§ 2 Behold"),
+                new no.nav.data.polly.legalbasis.domain.SupplementaryLaw("OLD", "§ 3 Andre"))).build();
+        var withoutLaw = no.nav.data.polly.legalbasis.domain.LegalBasis.builder().gdpr("ART61A").build();
+        var process = mock(no.nav.data.polly.process.domain.Process.class);
+        var id = UUID.randomUUID();
+        when(process.convertToShortResponse()).thenReturn(no.nav.data.polly.process.dto.ProcessShortResponse.builder().id(id).build());
+        when(process.getData()).thenReturn(no.nav.data.polly.process.domain.ProcessData.builder()
+                .legalBases(List.of(legacy, modern, withoutLaw)).build());
+        when(processes.findByNationalLaw("OLD")).thenReturn(List.of(process));
+        when(processes.findAllById(any())).thenReturn(List.of(process));
+
+        service.replaceUsage(ListName.NATIONAL_LAW, "OLD", "NEW", null);
+
+        assertThat(legacy.getNationalLaw()).isEqualTo("NEW");
+        assertThat(legacy.getDescription()).isEqualTo("§ 1 Original");
+        assertThat(modern.getSupplementaryLaws()).extracting(law -> law.getNationalLaw()).containsExactly("OTHER", "NEW");
+        assertThat(modern.getSupplementaryLaws()).extracting(law -> law.getDescription()).containsExactly("§ 2 Behold", "§ 3 Andre");
+        assertThat(withoutLaw.getNationalLaw()).isNull();
+    }
+
     private Document document(String name, String code) {
         return Document.builder().id(UUID.randomUUID()).data(DocumentData.builder()
                 .name(name).description("Keep description").informationTypes(List.of()).dataAccessClass(code).build()).build();

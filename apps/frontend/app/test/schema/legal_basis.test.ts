@@ -22,3 +22,24 @@ describe('Legal basis', () => {
     expect({ ...legalBasis(), nationalLaw: '' }).toBeSchemaErrorAt(schema, 'nationalLaw')
   })
 })
+
+it('accepts multiple supplementary laws and validates each row', () => {
+  const schema = legalBasisSchema()
+  const value = {
+    gdpr: 'ART61C',
+    supplementaryLaws: [
+      { nationalLaw: 'LAW_1', description: '§ 1' },
+      { nationalLaw: 'LAW_2', description: '§ 2' },
+    ],
+  }
+  expect(value).toBeSchema(schema)
+  expect({ ...value, supplementaryLaws: [] }).toBeSchemaErrorAt(schema, 'supplementaryLaws')
+  expect({
+    ...value,
+    supplementaryLaws: [{ nationalLaw: 'LAW_1', description: '' }],
+  }).toBeSchemaErrorAt(schema, 'supplementaryLaws[0].description')
+  expect({
+    ...value,
+    supplementaryLaws: [{ nationalLaw: '', description: '§ 1' }],
+  }).toBeSchemaErrorAt(schema, 'supplementaryLaws[0].nationalLaw')
+})

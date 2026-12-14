@@ -376,13 +376,13 @@ public class ProcessToDocx {
         }
 
         private Text mapLegalBasis(LegalBasis lb) {
-            return text(
-                    shortName(ListName.GDPR_ARTICLE, lb.getGdpr()),
-                    ", ",
-                    shortName(ListName.NATIONAL_LAW, lb.getNationalLaw()),
-                    " ",
-                    lb.getDescription()
-            );
+            var laws = lb.getEffectiveSupplementaryLaws().stream()
+                    .map(law -> shortName(ListName.NATIONAL_LAW, law.getNationalLaw())
+                            + (law.getDescription() == null ? "" : " " + law.getDescription()))
+                    .collect(Collectors.joining("; "));
+            return text(shortName(ListName.GDPR_ARTICLE, lb.getGdpr()),
+                    laws.isEmpty() ? "" : ", " + laws,
+                    lb.getNationalLaw() == null && lb.getDescription() != null ? " " + lb.getDescription() : "");
         }
 
         private void policies(Process process) {

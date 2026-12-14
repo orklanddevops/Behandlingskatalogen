@@ -1,12 +1,15 @@
 import { Alert, Button, Detail, Label, Select, TextField } from '@navikt/ds-react'
 import { ErrorMessage, Field, FieldProps, Formik, FormikProps } from 'formik'
+import { useState } from 'react'
 import shortid from 'shortid'
 import { EListName, ESensitivityLevel, IGetParsedOptionsProps } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
+import { getSupplementaryLaws } from '@/util/legalBasis'
 import { ILegalBasisFormValues } from '../../../constants'
 import { LegalBasisView } from '../../common/LegalBasis'
 import { legalBasisSchema } from '../../common/schemaValidation'
 import { customizeNationalLawPlaceholder } from './PlaceholderCustomizer'
+import SupplementaryLawsEditor from './SupplementaryLawsEditor'
 
 const Error = (props: { fieldName: string }) => (
   <ErrorMessage name={props.fieldName}>
@@ -48,11 +51,12 @@ const CardLegalBasis = ({
   titleSubmitButton,
   sensitivityLevel,
 }: ICardLegalBasisProps) => {
-  // Must be complete to achieve touched on submit
+  const [hasDraft, setHasDraft] = useState(false)
+  // Legacy one-law entries are converted only when edited and saved.
   const initialValues: ILegalBasisFormValues = {
     gdpr: initValue.gdpr,
-    nationalLaw: initValue.nationalLaw,
-    description: initValue.description,
+    supplementaryLaws: getSupplementaryLaws(initValue),
+    description: initValue.nationalLaw ? undefined : initValue.description,
     key: shortid.generate(),
   }
 
@@ -95,6 +99,7 @@ const CardLegalBasis = ({
                       ? 'Velg fra artikkel 9'
                       : 'Velg fra artikkel 6'
                   }
+                  value={form.values.gdpr || ''}
                   onChange={(event) => {
                     form.setFieldValue('gdpr', event.target.value)
                   }}
@@ -112,37 +117,26 @@ const CardLegalBasis = ({
           </div>
           <Error fieldName='gdpr' />
 
+          {(codelistUtils.requiresNationalLaw(form.values.gdpr) ||
+            codelistUtils.isArt9(form.values.gdpr) ||
+            !!form.values.supplementaryLaws?.length ||
+            hasDraft) && (
+            <SupplementaryLawsEditor
+              laws={form.values.supplementaryLaws || []}
+              onChange={(laws) => form.setFieldValue('supplementaryLaws', laws)}
+              onDraftChange={setHasDraft}
+              codelistUtils={codelistUtils}
+            />
+          )}
+          {!!form.submitCount && form.errors.supplementaryLaws && (
+            <Alert variant='error' size='small' className='mt-4'>
+              {typeof form.errors.supplementaryLaws === 'string'
+                ? form.errors.supplementaryLaws
+                : 'Kontroller lovvalg og paragraftekst for hver hjemmel.'}
+            </Alert>
+          )}
           <div
-            className={`mt-4 w-full ${codelistUtils.requiresNationalLaw(form.values.gdpr) ? 'flex' : 'hidden'}`}
-          >
-            <Field name='nationalLaw'>
-              {() => (
-                <Select
-                  className='w-full'
-                  label='Velg lov eller forskrift'
-                  hideLabel
-                  aria-label='Velg lov eller forskrift'
-                  onChange={(event) => {
-                    form.setFieldValue('nationalLaw', event.target.value)
-                  }}
-                  value={form.values.nationalLaw}
-                  error={!!form.errors.nationalLaw && !!form.submitCount}
-                >
-                  <option value=''>Velg lov eller forskrift</option>
-                  {codelistUtils
-                    .getParsedOptions(EListName.NATIONAL_LAW)
-                    .map((lov: IGetParsedOptionsProps) => (
-                      <option value={lov.id} key={lov.id}>
-                        {lov.label}
-                      </option>
-                    ))}
-                </Select>
-              )}
-            </Field>
-          </div>
-          <Error fieldName='nationalLaw' />
-          <div
-            className={`mt-4 w-full ${codelistUtils.requiresDescription(form.values.gdpr) ? 'flex' : 'hidden'}`}
+            className={`mt-4 w-full ${(codelistUtils.requiresDescription(form.values.gdpr) && !codelistUtils.requiresNationalLaw(form.values.gdpr)) || form.values.description ? 'flex' : 'hidden'}`}
           >
             <Field name='description'>
               {({ field }: FieldProps<string, ILegalBasisFormValues>) => (
@@ -163,7 +157,13 @@ const CardLegalBasis = ({
             <Button type='button' variant='tertiary' size='xsmall' onClick={() => hideCard()}>
               Avbryt
             </Button>
-            <Button type='button' variant='secondary' size='xsmall' onClick={form.submitForm}>
+            <Button
+              type='button'
+              variant='secondary'
+              size='xsmall'
+              disabled={hasDraft}
+              onClick={form.submitForm}
+            >
               {titleSubmitButton}
             </Button>
           </div>

@@ -285,16 +285,33 @@ export const createDocumentSchema: () => yup.ObjectSchema<ICreateDocumentFormVal
 export const legalBasisSchema: () => yup.ObjectSchema<ILegalBasisFormValues> = () =>
   yup.object({
     gdpr: yup.string().required(requiredMessage),
-    nationalLaw: yup.string().when('gdpr', {
-      is: (gdpr?: string) => NATIONAL_LAW_GDPR_ARTICLES.indexOf(gdpr || '') >= 0,
+    nationalLaw: yup.string().when(['gdpr', 'supplementaryLaws'], {
+      is: (gdpr?: string, laws?: unknown[]) =>
+        laws === undefined && NATIONAL_LAW_GDPR_ARTICLES.indexOf(gdpr || '') >= 0,
       then: () => yup.string().required('Artikkelen krever nasjonal lov'),
       otherwise: () => yup.string(),
     }),
-    description: yup.string().when('gdpr', {
-      is: (gdpr?: string) => DESCRIPTION_GDPR_ARTICLES.indexOf(gdpr || '') >= 0,
+    description: yup.string().when(['gdpr', 'supplementaryLaws'], {
+      is: (gdpr?: string, laws?: unknown[]) =>
+        DESCRIPTION_GDPR_ARTICLES.includes(gdpr || '') &&
+        (laws === undefined || !NATIONAL_LAW_GDPR_ARTICLES.includes(gdpr || '')),
       then: () => yup.string().required('Artikkelen krever ytterligere beskrivelse'),
       otherwise: () => yup.string(),
     }),
+    supplementaryLaws: yup
+      .array()
+      .of(
+        yup
+          .object({
+            nationalLaw: yup.string().trim().required('Velg lov eller forskrift'),
+            description: yup.string().trim().required('Angi paragraf og forklaring'),
+          })
+          .required()
+      )
+      .when('gdpr', {
+        is: (gdpr?: string) => NATIONAL_LAW_GDPR_ARTICLES.includes(gdpr || ''),
+        then: (schema) => schema.min(1, 'Artikkelen krever minst én lov eller forskrift'),
+      }),
     key: yup.string(),
   })
 

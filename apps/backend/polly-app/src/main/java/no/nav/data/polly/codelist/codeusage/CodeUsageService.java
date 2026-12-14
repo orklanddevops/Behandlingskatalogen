@@ -240,8 +240,12 @@ public class CodeUsageService {
     private void replaceNationalLaw(String oldCode, String newCode, List<List<LegalBasis>>... legalBases) {
         Stream.of(legalBases)
                 .flatMap(Collection::stream).flatMap(Collection::stream)
-                .filter(lb -> lb.getNationalLaw().equals(oldCode))
-                .forEach(lb -> lb.setNationalLaw(newCode));
+                .forEach(lb -> {
+                    if (oldCode.equals(lb.getNationalLaw())) lb.setNationalLaw(newCode);
+                    if (lb.getSupplementaryLaws() != null) lb.getSupplementaryLaws().stream()
+                            .filter(law -> oldCode.equals(law.getNationalLaw()))
+                            .forEach(law -> law.setNationalLaw(newCode));
+                });
     }
 
     @SafeVarargs

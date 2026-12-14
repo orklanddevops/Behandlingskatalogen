@@ -1,8 +1,9 @@
 import { DocPencilIcon, ExclamationmarkIcon, TrashIcon } from '@navikt/aksel-icons'
 import { BodyLong, Button, Link, Tooltip } from '@navikt/ds-react'
-import { Fragment, JSX } from 'react/jsx-runtime'
+import { Fragment } from 'react/jsx-runtime'
 import { EListName, ESensitivityLevel } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
+import { getSupplementaryLaws, legalBasisToFormValue } from '@/util/legalBasis'
 import { theme } from '@/util/theme'
 import { ILegalBasis, ILegalBasisFormValues, IPolicyAlert } from '../../constants'
 import { getLovdataUrl } from '../../util/lovdata'
@@ -16,50 +17,43 @@ interface ILegalBasisViewProps {
 
 export const LegalBasisView = (props: ILegalBasisViewProps) => {
   const { legalBasis, legalBasisForm, codelistUtils } = props
-  const input = legalBasis ? legalBasis : legalBasisForm
+  const input = legalBasis ? legalBasisToFormValue(legalBasis) : legalBasisForm
   if (!input) return null
-  const { description } = input
-  const islegalBasis = legalBasisForm && legalBasisForm.gdpr
-  const gdpr = legalBasis ? legalBasis.gdpr.code : islegalBasis
-  const nationalLaw =
-    legalBasis && legalBasis.nationalLaw
-      ? legalBasis.nationalLaw.code
-      : legalBasisForm && legalBasisForm.nationalLaw
-        ? legalBasisForm.nationalLaw
-        : ''
-
-  const gdprDisplay: string | undefined =
-    gdpr && codelistUtils.getShortname(EListName.GDPR_ARTICLE, gdpr)
-  const nationalLawDisplay: string | undefined =
-    nationalLaw && codelistUtils.getShortname(EListName.NATIONAL_LAW, nationalLaw)
-
-  const nationalLawUrl = nationalLaw
-    ? getLovdataUrl(nationalLaw, codelistUtils.getDescription(EListName.NATIONAL_LAW, nationalLaw))
-    : undefined
-
-  const descriptionText: string | JSX.Element[] | undefined = codelistUtils.valid(
-    EListName.NATIONAL_LAW,
-    nationalLaw
-  )
-    ? legalBasisLinkProcessor(codelistUtils, nationalLaw, description)
-    : description
+  const gdprDisplay = input.gdpr && codelistUtils.getShortname(EListName.GDPR_ARTICLE, input.gdpr)
+  const laws = getSupplementaryLaws(input)
+  const description = input.nationalLaw ? undefined : input.description
 
   return (
-    <span>
-      {gdprDisplay}
-      {(nationalLawDisplay || descriptionText) && (
-        <>
-          {gdprDisplay && <br />}
-          {nationalLawDisplay && nationalLawUrl ? (
-            <Link href={nationalLawUrl} target='_blank' rel='noopener noreferrer'>
-              {nationalLawDisplay}
-            </Link>
-          ) : (
-            nationalLawDisplay
-          )}{' '}
-          {descriptionText}
-        </>
-      )}
+    <span className='inline-flex max-w-full flex-col items-start gap-1'>
+      {gdprDisplay && <span>{gdprDisplay}</span>}
+      {laws.map((law, index) => {
+        const name = codelistUtils.getShortname(EListName.NATIONAL_LAW, law.nationalLaw)
+        const url = getLovdataUrl(
+          law.nationalLaw,
+          codelistUtils.getDescription(EListName.NATIONAL_LAW, law.nationalLaw)
+        )
+        return (
+          <Fragment key={index}>
+            {name && (
+              <span className={index > 0 ? 'mt-2' : undefined}>
+                {url ? (
+                  <Link href={url} target='_blank' rel='noopener noreferrer'>
+                    {name}
+                  </Link>
+                ) : (
+                  name
+                )}
+              </span>
+            )}
+            {law.description && (
+              <span>
+                {legalBasisLinkProcessor(codelistUtils, law.nationalLaw, law.description)}
+              </span>
+            )}
+          </Fragment>
+        )
+      })}
+      {description && <span>{description}</span>}
     </span>
   )
 }
