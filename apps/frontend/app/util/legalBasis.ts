@@ -11,15 +11,15 @@ export const legalBasisToFormValue = (basis: ILegalBasis): ILegalBasisFormValues
   supplementaryLaws:
     basis.supplementaryLaws?.map((law) => ({
       nationalLaw: law.nationalLaw?.code || '',
-      description: law.description,
+      description: law.description ?? undefined,
     })) ??
     (basis.nationalLaw
       ? [
           {
             nationalLaw: basis.nationalLaw.code,
-            description: basis.description,
+            description: basis.description ?? undefined,
           },
         ]
       : []),
-  description: basis.nationalLaw ? undefined : basis.description,
+  description: basis.nationalLaw ? undefined : (basis.description ?? undefined),
 })

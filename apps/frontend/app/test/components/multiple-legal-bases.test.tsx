@@ -2,13 +2,14 @@
 import { act } from 'react'
 import { Root, createRoot } from 'react-dom/client'
 import CardLegalBasis from '../../components/Process/Accordion/CardLegalBasis'
-import { ILegalBasisFormValues } from '../../constants'
+import { ILegalBasis, ILegalBasisFormValues } from '../../constants'
 import {
   EListName,
   ESensitivityLevel,
   NATIONAL_LAW_GDPR_ARTICLES,
 } from '../../constants/codelistConstant'
 import { ICodelistProps } from '../../provider/kodeverkProvider'
+import { legalBasisToFormValue } from '../../util/legalBasis'
 
 jest.mock('../../util/env', () => ({ env: {} }))
 jest.mock('shortid', () => ({ generate: () => 'test-key' }))
@@ -153,4 +154,38 @@ test('incomplete draft cannot be added and cancellation preserves the saved law'
   expect(submit.mock.calls[0][0].supplementaryLaws).toEqual([
     { nationalLaw: 'LOV_2021_06_18_97', description: '§ 1 Original' },
   ])
+})
+
+test('deleting one law from a saved API response with null group description keeps the remaining law', async () => {
+  const code = (list: EListName, value: string) => ({
+    list,
+    code: value,
+    shortName: value,
+    description: '',
+  })
+  const saved: ILegalBasis = {
+    gdpr: code(EListName.GDPR_ARTICLE, 'ART61C'),
+    description: null,
+    supplementaryLaws: [
+      {
+        nationalLaw: code(EListName.NATIONAL_LAW, 'LOV_2021_06_18_97'),
+        description: '§ 2-1 Behold denne',
+      },
+      {
+        nationalLaw: code(EListName.NATIONAL_LAW, 'FORSKRIFT_2020_01_01_1'),
+        description: '§ 3 Fjern denne',
+      },
+    ],
+  }
+  await render(legalBasisToFormValue(saved))
+  await icon('Fjern hjemmel 2')
+  await click('Lagre grunnlag')
+  expect(submit).toHaveBeenCalledTimes(1)
+  expect(submit).toHaveBeenCalledWith(
+    expect.objectContaining({
+      gdpr: 'ART61C',
+      supplementaryLaws: [{ nationalLaw: 'LOV_2021_06_18_97', description: '§ 2-1 Behold denne' }],
+    })
+  )
+  expect(container.textContent).not.toContain('description cannot be null')
 })

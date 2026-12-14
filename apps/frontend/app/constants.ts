@@ -291,9 +291,9 @@ export interface ITerm {
 
 export interface ILegalBasis {
   gdpr: ICode
-  supplementaryLaws?: { nationalLaw: ICode; description?: string }[]
+  supplementaryLaws?: { nationalLaw: ICode; description?: string | null }[]
   nationalLaw?: ICode
-  description?: string
+  description?: string | null
 }
 
 export interface IInformationType {
