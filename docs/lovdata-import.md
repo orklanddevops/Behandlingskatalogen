@@ -95,10 +95,35 @@ Nyregistrering bruker eksisterende kodeverktjeneste og revisjonshistorikk.
 Bufferen oppdateres etter commit. Sletting av en ubrukt lokal oppføring fjerner
 også dens importkobling, slik at den senere kan velges inn igjen.
 
+## Fjerne ubrukte lovoppføringer
+
+Under **Administrering av kodeverk → Nasjonale lover** kan en administrator velge
+**Fjern ubrukte lover**. Dialogen viser navn, koder og antall før sletting må
+bekreftes. Dette omfatter hele NATIONAL_LAW, også manuelt registrerte lover og
+forskrifter. Lover som er referert fra behandlinger, opplysningskoblinger eller
+utleveringer beholdes, også når disse oppføringene er avsluttet.
+
+Bruk kontrolleres direkte i databasen. Hvis kandidatlisten, beskrivelser eller
+antall lovoppføringer er endret siden forhåndsvisningen, avbrytes slettingen og
+en ny forhåndsvisning må hentes. Sletting skjer samlet i én transaksjon og
+registreres i den vanlige revisjonshistorikken. Bufferen tømmes for de slettede
+kodene først etter vellykket commit.
+
+Lovdatas søkeregister og nattlige oppdatering beholdes. Importkoblingen til en
+slettet lov fjernes, slik at loven kan importeres igjen ved behov. Den nattlige
+oppdateringen importerer ikke slettede lover automatisk på nytt.
+
+Flyway V1.52 legger til databasekontroll av nye lovreferanser i JSON-feltene.
+Dette hindrer at en samtidig lagring med en gammel buffer legger til en lov
+som nettopp er slettet. Eksisterende historiske referanser til manglende koder
+endres ikke og blokkerer ikke uvedkommende redigeringer. Feilformede lovfelt
+stopper oppryddingen fremfor at bruk overses. Ved låskonflikt kan
+administratoren hente ny forhåndsvisning og prøve igjen.
+
 ## Utrulling og innstillinger
 
 Sett i drift både frontend og backend med vanlig `npm run update`. Flyway kjører
-V1.51 automatisk. Ingen gamle migrasjoner skal kjøres på nytt. Etter utrulling
+V1.51 og V1.52 automatisk. Ingen gamle migrasjoner skal kjøres på nytt. Etter utrulling
 kontrolleres status på import-siden og et søk etter et kjent regelverk.
 
 Compose-oppsettet støtter disse valgene i `.env.vm`:
@@ -130,10 +155,11 @@ forhåndsvisning, selektiv import, eksisterende oppføringer og feil.
 Backendtestene dekker metadata, identitetsmatching, språkvarianter, størrelsesgrenser,
 tilgangskontroll og oppdateringslåsing.
 
-`LawImportDatabaseTest` kan kjøres mot en separat PostgreSQL-testdatabase via
+`LawImportDatabaseTest` og `NationalLawCleanupDatabaseTest` kan kjøres mot en separat PostgreSQL-testdatabase via
 `BK_LOVDATA_TEST_DB` (bruker bk_test). Den tester reell JPA-lagring og historikk,
 samtidig import, uendrede beskrivelser/koblinger, atomisk publisering og fravær
-fra nyere søkegrunnlag. Vanlige komponenttester har nettoppdatering avslått.
+fra nyere søkegrunnlag. Oppryddingstesten dekker også bevaring av brukte lover,
+rullering tilbake, endrede forhåndsvisninger og samtidig lagring. Vanlige komponenttester har nettoppdatering avslått.
 `LOVDATA_LIVE_ARCHIVE_DIR` aktiverer parserprøve mot lokalt nedlastede pakker, og
 `LOVDATA_LIVE_HTTP_TEST=true` aktiverer en eksplisitt prøve mot de to offentlige
 HTTPS-endepunktene. Disse nettprøvene kjøres ikke som standard.

@@ -34,7 +34,12 @@ afterEach(async () => {
   await act(async () => root.unmount())
   container.remove()
 })
-async function render(list: string, systemType?: ESystemType, organizationNumber?: string) {
+async function render(
+  list: string,
+  systemType?: ESystemType,
+  organizationNumber?: string,
+  admin = true
+) {
   jest.mocked(useParams).mockReturnValue({ listname: list })
   const lists: IAllCodelists = {
     codelist: {
@@ -56,7 +61,7 @@ async function render(list: string, systemType?: ESystemType, organizationNumber
   } as ICodelistProps
   await act(async () =>
     root.render(
-      <UserContext.Provider value={{ isAdmin: () => true } as IUserContext}>
+      <UserContext.Provider value={{ isAdmin: () => admin } as IUserContext}>
         <CodelistContext.Provider value={{ lists, utils, setLists: jest.fn() }}>
           <CodeListPage />
         </CodelistContext.Provider>
@@ -122,4 +127,17 @@ test('admin can select the dedicated law import page from code-list administrati
     select.dispatchEvent(new Event('change', { bubbles: true }))
   })
   expect(mockNavigate).toHaveBeenCalledWith('/admin/codelist/law-import')
+})
+
+test('law cleanup is available only for national laws and administrators', async () => {
+  await render(EListName.NATIONAL_LAW)
+  expect(container.textContent).toContain('Fjern ubrukte lover')
+})
+test('other codebooks do not offer bulk law cleanup', async () => {
+  await render(EListName.SYSTEM)
+  expect(container.textContent).not.toContain('Fjern ubrukte lover')
+})
+test('ordinary users cannot see law cleanup', async () => {
+  await render(EListName.NATIONAL_LAW, undefined, undefined, false)
+  expect(container.textContent).not.toContain('Fjern ubrukte lover')
 })

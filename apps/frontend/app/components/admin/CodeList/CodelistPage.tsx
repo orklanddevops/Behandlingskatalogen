@@ -18,6 +18,7 @@ import { createCodelist } from '../../../api/GetAllApi'
 import { ICodeListFormValues } from '../../../constants'
 import CodeListTable from './CodeListStyledTable'
 import CreateCodeListModal from './ModalCreateCodeList'
+import UnusedLawsCleanup from './UnusedLawsCleanup'
 
 const CodeListPage = () => {
   const params: Readonly<
@@ -139,6 +140,9 @@ const CodeListPage = () => {
               Enhet, Avdeling og Underavdeling hentes automatisk fra organisasjonskartet i eADM.
               Oppretting, redigering og sletting gjøres i eADM. Team administreres separat.
             </Alert>
+          )}
+          {!loading && listname === EListName.NATIONAL_LAW && (
+            <UnusedLawsCleanup refresh={update} />
           )}
           {!loading && isSupportedList && (
             <div className='mt-4'>

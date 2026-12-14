@@ -145,6 +145,15 @@ public class CodelistService implements ApplicationListener<ApplicationReadyEven
         CodelistCache.remove(name, code);
     }
 
+    void evictLawsAfterCommit(List<String> codes) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                codes.forEach(code -> CodelistCache.remove(ListName.NATIONAL_LAW, code));
+            }
+        });
+    }
+
     private void requireManualCategory(ListName list) {
         if (list != null && list.isOrganisation()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Organisasjonskodeverket vedlikeholdes automatisk fra eADM.");
