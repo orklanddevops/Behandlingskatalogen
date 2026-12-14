@@ -633,3 +633,11 @@ manual normalization of OBA, AVT, OPK, EP, PK, TEAM, OGR and DTK codes. The comm
 defaults to a read-only preview and preserves fixed/external codes, padded existing
 IDs and organization numbers. Apply requires a saved plan, takes a full backup
 and briefly pauses the application. This script does not change SYSTEM IDs.
+
+## Lovdata search and selective import
+
+See [Lovdata import](../../docs/lovdata-import.md) for the administrator-only
+search/preview/import page, nightly refresh at 05:00 Europe/Oslo, first-run setup
+and failure handling. Deploy frontend and backend together; Flyway V1.51 adds
+separate search/status/source-binding tables without rewriting existing laws.
+Only explicitly selected documents enter the local NATIONAL_LAW code list.

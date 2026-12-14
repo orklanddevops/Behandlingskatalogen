@@ -15,7 +15,8 @@ jest.mock('../../api/GetAllApi', () => ({
 }))
 jest.mock('../../components/admin/CodeList/CodeListUsage', () => ({ Usage: () => null }))
 jest.mock('next/navigation', () => ({ useParams: jest.fn() }))
-jest.mock('../../util/router', () => ({ useNavigate: () => jest.fn() }))
+const mockNavigate = jest.fn()
+jest.mock('../../util/router', () => ({ useNavigate: () => mockNavigate }))
 jest.mock('../../components/admin/audit/AuditButtonDS', () => ({ AuditButtonDS: () => null }))
 jest.mock('../../components/admin/CodeList/ModalCreateCodeList', () => () => null)
 jest.mock('../../components/admin/CodeList/ModalUpdateCodeList', () => () => null)
@@ -108,4 +109,17 @@ test('external party administration displays the separate organization number', 
   await render(EListName.THIRD_PARTY, undefined, '921233418')
   expect(container.textContent).toContain('Organisasjonsnummer')
   expect(container.textContent).toContain('921233418')
+})
+
+test('admin can select the dedicated law import page from code-list administration', async () => {
+  await render(EListName.PURPOSE)
+  const select = container.querySelector('select')!
+  expect(select.querySelector('option[value="LAW_IMPORT"]')?.textContent).toBe(
+    'Importer lover og forskrifter fra Lovdata'
+  )
+  await act(async () => {
+    select.value = 'LAW_IMPORT'
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  expect(mockNavigate).toHaveBeenCalledWith('/admin/codelist/law-import')
 })

@@ -51,6 +51,9 @@ services:
       CLIENT_ETTERLEVELSE_ENABLED: "false"
       # false selects the internal database-backed concept catalog.
       CLIENT_TERM_CATALOG_ENABLED: "false"
+      # Local Lovdata search snapshot; only administrator-selected documents enter CODELIST.
+      CLIENT_LOVDATA_ENABLED: ${LOVDATA_ENABLED:-true}
+      CLIENT_LOVDATA_CRON: "${LOVDATA_CRON:-0 0 5 * * *}"
       CLIENT_ENTRA_DIRECTORY_ENABLED: ${ENTRA_DIRECTORY_ENABLED:-false}
       CLIENT_ENTRA_DIRECTORY_GROUP_IDS: ${ENTRA_DIRECTORY_GROUP_IDS:-526beb77-dc8d-4b5a-a7f7-7b6f504fd71b}
       CLIENT_TEAMCAT_RESOURCE_ENABLED: "false"

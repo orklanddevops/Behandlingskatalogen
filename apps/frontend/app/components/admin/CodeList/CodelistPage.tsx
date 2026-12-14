@@ -93,10 +93,13 @@ const CodeListPage = () => {
                 onChange={(event: ChangeEvent<HTMLSelectElement>) => {
                   if (event.target.value === 'CONCEPT_IMPORT')
                     navigate('/admin/codelist/concept-import')
+                  else if (event.target.value === 'LAW_IMPORT')
+                    navigate('/admin/codelist/law-import')
                   else setListname(event.target.value)
                 }}
               >
                 <option value=''>Velg kodeverk</option>
+                <option value='LAW_IMPORT'>Importer lover og forskrifter fra Lovdata</option>
                 <option value='CONCEPT_IMPORT'>Importer begreper fra data.norge.no</option>
                 {codelist.utils
                   .makeIdLabelForAllCodeLists()

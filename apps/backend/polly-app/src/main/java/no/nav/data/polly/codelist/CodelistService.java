@@ -63,7 +63,17 @@ public class CodelistService implements ApplicationListener<ApplicationReadyEven
         request.setList(list.name());
         request.setCode(code);
         codelistRequestValidator.validateRequest(List.of(request), false);
-        Codelist entry = request.convertToCodelist();
+        return persistNewEntry(request.convertToCodelist());
+    }
+
+    @Transactional
+    public Codelist createImportedLaw(CodelistRequest request) {
+        request.setList(ListName.NATIONAL_LAW.name());
+        codelistRequestValidator.validateRequest(List.of(request), false);
+        return persistNewEntry(request.convertToCodelist());
+    }
+
+    private Codelist persistNewEntry(Codelist entry) {
         // Insert only: an unexpected collision must never overwrite an existing entry.
         entityManager.persist(entry);
         entityManager.flush();
