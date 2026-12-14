@@ -147,9 +147,9 @@ const ProcessData = (props: IProcessDataProps) => {
 
   return (
     <div>
-      <DataText label='Databehandlingsnummer' text={'B' + process.number} />
+      <DataText label='Behandlingsnummer' text={'B' + process.number} />
 
-      <DataText label='Formål med databehandlingen' text=''>
+      <DataText label='Formål med behandlingen' text=''>
         <div className='max-w-[100ch]'>
           {shortenLinksInText(process.description?.length ? process.description : 'Ikke utfylt')}
         </div>
@@ -162,7 +162,7 @@ const ProcessData = (props: IProcessDataProps) => {
       )}
 
       {process.legalBases.length ? (
-        <DataText label='Behandlingsgrunnlag for hele databehandlingen' text={''}>
+        <DataText label='Behandlingsgrunnlag for hele behandlingen' text={''}>
           {process.legalBases
             .sort((a, b) =>
               codelistUtils
@@ -177,11 +177,11 @@ const ProcessData = (props: IProcessDataProps) => {
         </DataText>
       ) : (
         <>
-          <DataText label='Behandlingsgrunnlag for hele databehandlingen' />
+          <DataText label='Behandlingsgrunnlag for hele behandlingen' />
         </>
       )}
 
-      <DataText label='Er databehandlingen innført i Orkland kommune?' text={''}>
+      <DataText label='Er behandlingen innført i Orkland kommune?' text={''}>
         {process.dpia?.processImplemented ? 'Ja' : 'Nei'}
       </DataText>
 
@@ -196,7 +196,7 @@ const ProcessData = (props: IProcessDataProps) => {
         </DataText>
       )}
 
-      <DataText label='Gyldighetsperiode for databehandlingen' text={''}>
+      <DataText label='Gyldighetsperiode for behandlingen' text={''}>
         <ActiveIndicator alwaysShow={true} showDates={true} {...process} />
       </DataText>
 

@@ -33,6 +33,10 @@ export const LegalBasisView = (props: ILegalBasisViewProps) => {
   const nationalLawDisplay: string | undefined =
     nationalLaw && codelistUtils.getShortname(EListName.NATIONAL_LAW, nationalLaw)
 
+  const nationalLawUrl = nationalLaw
+    ? getLovdataUrl(nationalLaw, codelistUtils.getDescription(EListName.NATIONAL_LAW, nationalLaw))
+    : undefined
+
   const descriptionText: string | JSX.Element[] | undefined = codelistUtils.valid(
     EListName.NATIONAL_LAW,
     nationalLaw
@@ -46,7 +50,14 @@ export const LegalBasisView = (props: ILegalBasisViewProps) => {
       {(nationalLawDisplay || descriptionText) && (
         <>
           {gdprDisplay && <br />}
-          {nationalLawDisplay} {descriptionText}
+          {nationalLawDisplay && nationalLawUrl ? (
+            <Link href={nationalLawUrl} target='_blank' rel='noopener noreferrer'>
+              {nationalLawDisplay}
+            </Link>
+          ) : (
+            nationalLawDisplay
+          )}{' '}
+          {descriptionText}
         </>
       )}
     </span>
