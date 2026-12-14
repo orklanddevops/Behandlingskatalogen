@@ -1,5 +1,6 @@
 'use client'
 
+import { TrashIcon } from '@navikt/aksel-icons'
 import { Alert, BodyShort, Button, Modal } from '@navikt/ds-react'
 import { isAxiosError } from 'axios'
 import { useState } from 'react'
@@ -59,12 +60,17 @@ const UnusedLawsCleanup = ({ refresh }: { refresh: () => Promise<void> }) => {
   }
 
   return (
-    <div className='mt-4'>
-      <Button variant='secondary' onClick={loadPreview} disabled={busy || deleting}>
+    <>
+      <Button
+        icon={<TrashIcon aria-hidden />}
+        variant='tertiary'
+        onClick={loadPreview}
+        disabled={busy || deleting}
+      >
         Fjern ubrukte lover
       </Button>
       {message && (
-        <Alert variant='success' className='mt-4'>
+        <Alert variant='success' className='basis-full mt-4'>
           {message}
         </Alert>
       )}
@@ -132,7 +138,7 @@ const UnusedLawsCleanup = ({ refresh }: { refresh: () => Promise<void> }) => {
           </Button>
         </Modal.Footer>
       </Modal>
-    </div>
+    </>
   )
 }
 

@@ -86,7 +86,7 @@ const CodeListPage = () => {
             </div>
           )}
           {!loading && (
-            <div className='flex justify-between w-full'>
+            <div className='flex flex-wrap items-start justify-between gap-4 w-full'>
               <Select
                 label='Velg kodeverk'
                 value={listname || ''}
@@ -111,7 +111,7 @@ const CodeListPage = () => {
                   ))}
               </Select>
               {isSupportedList && !isOrganisationList(listname) && (
-                <div>
+                <div className='flex flex-wrap items-center justify-end gap-2'>
                   <Button
                     icon={<PlusIcon aria-hidden />}
                     variant='tertiary'
@@ -119,6 +119,7 @@ const CodeListPage = () => {
                   >
                     Legg til ny
                   </Button>
+                  {listname === EListName.NATIONAL_LAW && <UnusedLawsCleanup refresh={update} />}
                 </div>
               )}
             </div>
@@ -140,9 +141,6 @@ const CodeListPage = () => {
               Enhet, Avdeling og Underavdeling hentes automatisk fra organisasjonskartet i eADM.
               Oppretting, redigering og sletting gjøres i eADM. Team administreres separat.
             </Alert>
-          )}
-          {!loading && listname === EListName.NATIONAL_LAW && (
-            <UnusedLawsCleanup refresh={update} />
           )}
           {!loading && isSupportedList && (
             <div className='mt-4'>
