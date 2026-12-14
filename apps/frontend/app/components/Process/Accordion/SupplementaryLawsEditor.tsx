@@ -1,5 +1,5 @@
 import { DocPencilIcon, PlusIcon, TrashIcon } from '@navikt/aksel-icons'
-import { Alert, Button, Select, TextField } from '@navikt/ds-react'
+import { Alert, Button, TextField, UNSAFE_Combobox } from '@navikt/ds-react'
 import { useState } from 'react'
 import { EListName } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
@@ -22,6 +22,10 @@ const SupplementaryLawsEditor = ({
   const [draft, setDraft] = useState<ISupplementaryLawFormValues | null>(null)
   const [editing, setEditing] = useState<number>()
   const [attempted, setAttempted] = useState(false)
+  const lawOptions = codelistUtils.getParsedOptions(EListName.NATIONAL_LAW).map((law) => ({
+    label: law.label,
+    value: law.id,
+  }))
 
   const start = (index?: number) => {
     setEditing(index)
@@ -80,19 +84,28 @@ const SupplementaryLawsEditor = ({
       </div>
       {draft ? (
         <div className='mt-4 flex flex-col gap-4'>
-          <Select
+          <UNSAFE_Combobox
             label='Lov eller forskrift'
-            value={draft.nationalLaw}
+            description='Skriv for å søke i lover og forskrifter.'
+            options={lawOptions}
+            allowNewValues={false}
+            selectedOptions={
+              draft.nationalLaw
+                ? [
+                    {
+                      value: draft.nationalLaw,
+                      label:
+                        lawOptions.find((law) => law.value === draft.nationalLaw)?.label ||
+                        codelistUtils.getShortname(EListName.NATIONAL_LAW, draft.nationalLaw),
+                    },
+                  ]
+                : []
+            }
             error={attempted && !draft.nationalLaw ? 'Velg lov eller forskrift' : undefined}
-            onChange={(event) => setDraft({ ...draft, nationalLaw: event.target.value })}
-          >
-            <option value=''>Velg lov eller forskrift</option>
-            {codelistUtils.getParsedOptions(EListName.NATIONAL_LAW).map((law) => (
-              <option key={law.id} value={law.id}>
-                {law.label}
-              </option>
-            ))}
-          </Select>
+            onToggleSelected={(value, selected) =>
+              setDraft({ ...draft, nationalLaw: selected ? value : '' })
+            }
+          />
           <TextField
             label='Paragraf og forklaring'
             description='Angi paragraf (§) eller kapittel og eventuelt en forklaring.'

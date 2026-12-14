@@ -29,7 +29,15 @@ const utils = {
     (list === EListName.GDPR_ARTICLE
       ? ['ART61C', 'ART61E', 'ART61F', 'ART92G']
       : ['LOV_2021_06_18_97', 'FORSKRIFT_2020_01_01_1']
-    ).map((code) => ({ id: code, label: code })),
+    ).map((code) => ({
+      id: code,
+      label:
+        code === 'LOV_2021_06_18_97'
+          ? 'Barnevernsloven – bvl'
+          : code === 'FORSKRIFT_2020_01_01_1'
+            ? 'Eksempelforskriften'
+            : code,
+    })),
 } as unknown as ICodelistProps
 beforeEach(() => {
   ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -75,6 +83,12 @@ async function input(label: string, value: string) {
   const field = container.querySelector<HTMLInputElement | HTMLSelectElement>(
     `[id="${fieldLabel.htmlFor}"]`
   )!
+  if (field.getAttribute('role') === 'combobox') {
+    const option = utils.getParsedOptions(EListName.NATIONAL_LAW).find((law) => law.id === value)!
+    await typeLawQuery(option.label)
+    await selectLawSuggestion(option.label)
+    return
+  }
   await act(async () => {
     Object.getOwnPropertyDescriptor(
       field.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype,
@@ -84,6 +98,24 @@ async function input(label: string, value: string) {
       new Event(field.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })
     )
   })
+}
+async function typeLawQuery(value: string) {
+  const field = container.querySelector<HTMLInputElement>('input[role="combobox"]')!
+  await act(async () => {
+    field.focus()
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, value)
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+}
+function lawSuggestions() {
+  return Array.from(
+    document.querySelectorAll<HTMLElement>('[role="option"]:not([aria-selected="true"])')
+  )
+}
+async function selectLawSuggestion(text: string) {
+  const suggestion = lawSuggestions().find((item) => item.textContent?.includes(text))!
+  expect(suggestion).toBeDefined()
+  await act(async () => suggestion.dispatchEvent(new MouseEvent('pointerup', { bubbles: true })))
 }
 async function addLaw(code: string, description: string) {
   await click('Legg til lov eller forskrift')
@@ -188,4 +220,89 @@ test('deleting one law from a saved API response with null group description kee
     })
   )
   expect(container.textContent).not.toContain('description cannot be null')
+})
+
+test('law search filters case-insensitively by part of the name and selection saves the code', async () => {
+  await render({ gdpr: 'ART61C', supplementaryLaws: [] })
+  await click('Legg til lov eller forskrift')
+  await typeLawQuery('BARNE')
+  expect(lawSuggestions().some((item) => item.textContent?.includes('Barnevernsloven'))).toBe(true)
+  expect(lawSuggestions().some((item) => item.textContent?.includes('Eksempelforskriften'))).toBe(
+    false
+  )
+  await selectLawSuggestion('Barnevernsloven')
+  await input('Paragraf og forklaring', '§ 2-1 Forklaring')
+  await click('Legg til hjemmel')
+  await click('Lagre grunnlag')
+  expect(submit.mock.calls[0][0].supplementaryLaws).toEqual([
+    { nationalLaw: 'LOV_2021_06_18_97', description: '§ 2-1 Forklaring' },
+  ])
+})
+
+test('editing retains the current law and paragraph and can search for a replacement', async () => {
+  await render({
+    gdpr: 'ART61C',
+    supplementaryLaws: [
+      {
+        nationalLaw: 'LOV_2021_06_18_97',
+        description: '§ 2-1 Behold teksten',
+      },
+    ],
+  })
+  await icon('Rediger hjemmel 1')
+  expect(container.textContent).toContain('Barnevernsloven – bvl')
+  await typeLawQuery('forskr')
+  expect(lawSuggestions().some((item) => item.textContent?.includes('Eksempelforskriften'))).toBe(
+    true
+  )
+  expect(lawSuggestions().some((item) => item.textContent?.includes('Barnevernsloven'))).toBe(false)
+  await selectLawSuggestion('Eksempelforskriften')
+  await click('Oppdater hjemmel')
+  await click('Lagre grunnlag')
+  expect(submit.mock.calls[0][0].supplementaryLaws).toEqual([
+    { nationalLaw: 'FORSKRIFT_2020_01_01_1', description: '§ 2-1 Behold teksten' },
+  ])
+})
+
+test('unmatched search text cannot be saved as a new law', async () => {
+  await render({ gdpr: 'ART61C', supplementaryLaws: [] })
+  await click('Legg til lov eller forskrift')
+  await typeLawQuery('Dette finnes ikke i kodeverket')
+  expect(lawSuggestions()).toHaveLength(0)
+  await input('Paragraf og forklaring', '§ 1 Forklaring')
+  await click('Legg til hjemmel')
+  expect(container.textContent).toContain('Velg lov eller forskrift')
+  expect(submit).not.toHaveBeenCalled()
+})
+
+test('search can be cleared and a filtered law selected with the keyboard', async () => {
+  await render({ gdpr: 'ART61C', supplementaryLaws: [] })
+  await click('Legg til lov eller forskrift')
+  await typeLawQuery('ingen treff')
+  expect(lawSuggestions()).toHaveLength(0)
+  await typeLawQuery('')
+  expect(lawSuggestions()).toHaveLength(2)
+  await typeLawQuery('BARNE')
+  const field = container.querySelector<HTMLInputElement>('input[role="combobox"]')!
+  await act(async () =>
+    field.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
+    )
+  )
+  await act(async () =>
+    field.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+    )
+  )
+  await act(async () =>
+    field.dispatchEvent(
+      new KeyboardEvent('keyup', { key: 'Enter', bubbles: true, cancelable: true })
+    )
+  )
+  await input('Paragraf og forklaring', '§ 2-1 Valgt med tastatur')
+  await click('Legg til hjemmel')
+  await click('Lagre grunnlag')
+  expect(submit.mock.calls[0][0].supplementaryLaws).toEqual([
+    { nationalLaw: 'LOV_2021_06_18_97', description: '§ 2-1 Valgt med tastatur' },
+  ])
 })
