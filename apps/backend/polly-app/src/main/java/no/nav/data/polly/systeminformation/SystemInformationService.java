@@ -38,14 +38,14 @@ public class SystemInformationService {
     @Transactional(readOnly = true)
     public SystemInformationResponse get(String code) {
         requireSystem(code);
-        return repository.findById(idFor(code)).map(this::response)
+        return repository.findBySystemCode(code).map(this::response)
                 .orElseGet(() -> new SystemInformationResponse(code, null, SystemInformationData.empty(), null, null));
     }
 
     @Transactional
     public SystemInformationResponse save(String code, SystemInformationRequest request) {
         requireSystem(code);
-        var stored = repository.findById(idFor(code));
+        var stored = repository.findBySystemCode(code);
         if (!Objects.equals(request.version(), stored.map(SystemInformation::getVersion).orElse(null))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Informasjonen er endret av en annen bruker. Last inn på nytt før du lagrer.");

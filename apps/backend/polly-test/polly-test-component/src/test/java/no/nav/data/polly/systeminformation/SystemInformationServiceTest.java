@@ -30,12 +30,38 @@ class SystemInformationServiceTest {
     @BeforeEach
     void setup() {
         when(codelists.findByListAndCode(ListName.SYSTEM, "SIGNINAPP")).thenReturn(Optional.of(new Codelist()));
-        when(repository.findById(any())).thenReturn(Optional.empty());
+        when(repository.findBySystemCode(anyString())).thenReturn(Optional.empty());
         when(repository.saveAndFlush(any())).thenAnswer(call -> {
             SystemInformation entity = call.getArgument(0);
             entity.setVersion(entity.getVersion() == null ? 0L : entity.getVersion() + 1);
             return entity;
         });
+    }
+
+    @Test
+    void renamedSystemIsReadAndUpdatedByCurrentCodeWithoutReplacingItsOriginalId() {
+        String code = "SYSTEM-143";
+        var originalId = SystemInformationService.idFor("LEGACY_SYSTEM");
+        var original = SystemInformationData.empty().withOrganisationalUnit("EXISTING_UNIT");
+        var entity = new SystemInformation();
+        entity.setId(originalId);
+        entity.setSystemCode(code);
+        entity.setVersion(3L);
+        entity.setData(original);
+        when(codelists.findByListAndCode(ListName.SYSTEM, code)).thenReturn(Optional.of(new Codelist()));
+        when(repository.findBySystemCode(code)).thenReturn(Optional.of(entity));
+
+        var loaded = service.get(code);
+        assertThat(loaded.systemCode()).isEqualTo(code);
+        assertThat(loaded.version()).isEqualTo(3L);
+        assertThat(loaded.data()).isEqualTo(original);
+
+        var saved = service.save(code, request(3L, null, List.of(), List.of(), "EXISTING_UNIT", "", false));
+        assertThat(saved.version()).isEqualTo(4L);
+        assertThat(saved.data().organisationalUnit()).isEqualTo("EXISTING_UNIT");
+        assertThat(entity.getId()).isEqualTo(originalId);
+        verify(repository).saveAndFlush(same(entity));
+        verify(repository, never()).findById(any());
     }
 
     private SystemInformationRequest request(Long version, String owner, List<String> admins,
@@ -99,7 +125,7 @@ class SystemInformationServiceTest {
         entity.setVersion(3L);
         entity.setData(new SystemInformationData(person, List.of(), List.of(),
                 new SystemInformationData.TeamReference("team", "IT"), "", "", "", "", LocalDate.of(2026, 1, 1), "Reviewer"));
-        when(repository.findById(any())).thenReturn(Optional.of(entity));
+        when(repository.findBySystemCode(anyString())).thenReturn(Optional.of(entity));
         var saved = service.save("SIGNINAPP", request(3L, "person", List.of(), List.of(), null, "", false));
         assertThat(saved.data().systemOwner()).isEqualTo(person);
         assertThat(saved.data().lastVerifiedDate()).isEqualTo(LocalDate.of(2026, 1, 1));
@@ -114,7 +140,7 @@ class SystemInformationServiceTest {
         entity.setVersion(1L);
         entity.setData(new SystemInformationData(new SystemInformationData.Contact("old", "Old", ""),
                 List.of(), List.of(), null, "", "", "", "", null, null));
-        when(repository.findById(any())).thenReturn(Optional.of(entity));
+        when(repository.findBySystemCode(anyString())).thenReturn(Optional.of(entity));
         var result = service.save("SIGNINAPP", request(1L, null, List.of(), List.of(), null, "", false));
         assertThat(result.data().systemOwner()).isNull();
     }
@@ -123,7 +149,7 @@ class SystemInformationServiceTest {
     void staleOrMissingVersionsCannotOverwriteSavedInformation() {
         var entity = new SystemInformation();
         entity.setVersion(4L);
-        when(repository.findById(any())).thenReturn(Optional.of(entity));
+        when(repository.findBySystemCode(anyString())).thenReturn(Optional.of(entity));
         for (Long version : new Long[]{null, 3L}) {
             assertThatThrownBy(() -> service.save("SIGNINAPP", request(version, null, List.of(), List.of(), null, "", false)))
                     .isInstanceOf(ResponseStatusException.class).hasMessageContaining("409");
@@ -186,7 +212,7 @@ class SystemInformationServiceTest {
         entity.setSystemCode("SIGNINAPP");
         entity.setVersion(result.version());
         entity.setData(result.data());
-        when(repository.findById(any())).thenReturn(Optional.of(entity));
+        when(repository.findBySystemCode(anyString())).thenReturn(Optional.of(entity));
         clearInvocations(employees);
         var skipped = new SystemInformationData.Accessibility("NOT_RELEVANT", "app", accessibility.webAnswers(), accessibility.appAnswers());
         var saved = service.save("SIGNINAPP", extended(result.version(), "person",
@@ -277,7 +303,7 @@ class SystemInformationServiceTest {
         entity.setSystemCode("SIGNINAPP");
         entity.setVersion(null);
         entity.setData(saved.data());
-        when(repository.findById(any())).thenReturn(Optional.of(entity));
+        when(repository.findBySystemCode(anyString())).thenReturn(Optional.of(entity));
         var retained = service.save("SIGNINAPP", documentsRequest(null, null));
         assertThat(retained.data().supplierIds()).containsExactly(supplier);
         assertThat(retained.data().documents()).hasSize(1);
@@ -306,7 +332,7 @@ class SystemInformationServiceTest {
         entity.setSystemCode("SIGNINAPP");
         entity.setVersion(saved.version());
         entity.setData(saved.data());
-        when(repository.findById(any())).thenReturn(Optional.of(entity));
+        when(repository.findBySystemCode(anyString())).thenReturn(Optional.of(entity));
         clearInvocations(employees);
         var retained = service.save("SIGNINAPP", itPeople(entity.getVersion(), List.of("one", "two")));
         assertThat(retained.data().itResponsibles()).hasSize(2);
@@ -342,7 +368,7 @@ class SystemInformationServiceTest {
         entity.setSystemCode("SIGNINAPP");
         entity.setVersion(3L);
         entity.setData(SystemInformationData.empty().withItResponsibles(List.of(first, second)));
-        when(repository.findById(any())).thenReturn(Optional.of(entity));
+        when(repository.findBySystemCode(anyString())).thenReturn(Optional.of(entity));
         var legacy = new SystemInformationRequest(3L, null, List.of(), List.of(), "", "", "", "", false,
                 "", "", "", "", "one", null, null, null);
         var saved = service.save("SIGNINAPP", legacy);

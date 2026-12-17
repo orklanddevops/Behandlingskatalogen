@@ -53,8 +53,8 @@ class SystemInformationPersistenceTest {
 
     private SystemInformation create(String code) {
         var entity = new SystemInformation();
-        entity.setId(UUID.randomUUID());
         entity.setSystemCode(code + UUID.randomUUID());
+        entity.setId(SystemInformationService.idFor(entity.getSystemCode()));
         entity.setCreatedBy("Test employee");
         entity.setCreatedDate(LocalDateTime.now());
         entity.setData(new SystemInformationData(new SystemInformationData.Contact("person", "Ada Hansen", "ada@example.org"),
@@ -163,6 +163,56 @@ class SystemInformationPersistenceTest {
             assertThat(loaded.getData().organisationalUnit()).isEqualTo("NEW");
             assertThat(loaded.getData().documents()).isEqualTo(original.getData().documents());
         }
+    }
+
+    @Test
+    void renamedCodeReadsAndUpdatesTheExistingRowAndPreservesItsIdAndAllSections() {
+        var original = create("OLD_SYSTEM_");
+        String previousCode = original.getSystemCode();
+        String currentCode = "SYSTEM-" + UUID.randomUUID();
+        try (var session = factory.openSession()) {
+            var tx = session.beginTransaction();
+            var stored = session.find(SystemInformation.class, original.getId());
+            stored.setSystemCode(currentCode);
+            tx.commit();
+        }
+        assertThat(original.getId()).isNotEqualTo(SystemInformationService.idFor(currentCode));
+        var codes = mock(no.nav.data.polly.codelist.CodelistRepository.class);
+        when(codes.findByListAndCode(no.nav.data.polly.codelist.domain.ListName.SYSTEM, currentCode))
+                .thenReturn(java.util.Optional.of(new no.nav.data.polly.codelist.domain.Codelist()));
+        var employees = mock(no.nav.data.polly.teams.ResourceService.class);
+        var processors = mock(no.nav.data.polly.processor.domain.repo.ProcessorRepository.class);
+        when(processors.existsById(SUPPLIER_ID)).thenReturn(true);
+        Long expectedVersion;
+        try (var session = factory.openSession()) {
+            var tx = session.beginTransaction();
+            var repository = new org.springframework.data.jpa.repository.support.JpaRepositoryFactory(session)
+                    .getRepository(SystemInformationRepository.class);
+            var service = new SystemInformationService(repository, codes, employees, processors);
+            var result = service.get(currentCode);
+            assertThat(result.data()).isEqualTo(original.getData());
+            assertThat(result.version()).isNotNull();
+            var saved = service.save(currentCode, new SystemInformationRequest(
+                    result.version(), "person", List.of(), List.of(), "IT",
+                    "", "", result.data().notes(), false, "", "", "", ""));
+            expectedVersion = saved.version();
+            assertThat(saved.data()).isEqualTo(original.getData());
+            assertThat(repository.findBySystemCode(previousCode)).isEmpty();
+            assertThat(repository.findBySystemCode(currentCode).orElseThrow().getId()).isEqualTo(original.getId());
+            tx.commit();
+        }
+        try (var session = factory.openSession()) {
+            var repository = new org.springframework.data.jpa.repository.support.JpaRepositoryFactory(session)
+                    .getRepository(SystemInformationRepository.class);
+            assertThat(repository.findBySystemCode(currentCode).orElseThrow()).satisfies(saved -> {
+                assertThat(saved.getId()).isEqualTo(original.getId());
+                assertThat(saved.getData()).isEqualTo(original.getData());
+                assertThat(saved.getVersion()).isEqualTo(expectedVersion);
+            });
+            assertThat(session.createQuery("select count(s) from SystemInformation s where s.systemCode = :code", Long.class)
+                    .setParameter("code", currentCode).getSingleResult()).isEqualTo(1);
+        }
+        verifyNoInteractions(employees);
     }
 
 }
