@@ -44,15 +44,13 @@ test.each([
       )
     )
     const rows = Array.from(container.firstElementChild!.children)
-    expect(rows).toHaveLength(3)
+    expect(rows).toHaveLength(2)
     expect(rows[0].textContent).toBe('Art. 6(1)c')
-    expect(rows[1].textContent).toBe(name)
-    expect(rows[2].textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      '§ 1-1 om mineralressurser og Kapittel 2'
+    expect(rows[1].textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      name + ': § 1-1 om mineralressurser og Kapittel 2'
     )
     expect(rows[0].querySelector('a')).toBeNull()
-    expect(rows[1].querySelectorAll('a')).toHaveLength(1)
-    expect(rows[2].querySelectorAll('a')).toHaveLength(2)
+    expect(rows[1].querySelectorAll('a')).toHaveLength(3)
     const links = Array.from(container.querySelectorAll('a'))
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       url,
@@ -156,7 +154,15 @@ test('multiple laws retain their own paragraph links under one GDPR heading', as
         />
       )
     )
-    expect(Array.from(container.firstElementChild!.children)).toHaveLength(5)
+    const rows = Array.from(container.firstElementChild!.children)
+    expect(rows).toHaveLength(3)
+    expect(rows.map((row) => row.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
+      'Art. 6(1)c',
+      'LOV_2021_06_18_97: § 2-1 Første hjemmel',
+      'FORSKRIFT_2020_01_01_1: § 3 Andre hjemmel',
+    ])
+    expect(rows[1].querySelectorAll('a')).toHaveLength(2)
+    expect(rows[2].querySelectorAll('a')).toHaveLength(2)
     expect(container.textContent?.match(/Art\. 6\(1\)c/g)).toHaveLength(1)
     expect(
       Array.from(container.querySelectorAll('a')).map((link) => link.getAttribute('href'))

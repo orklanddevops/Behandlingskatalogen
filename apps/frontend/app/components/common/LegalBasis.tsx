@@ -32,10 +32,10 @@ export const LegalBasisView = (props: ILegalBasisViewProps) => {
           law.nationalLaw,
           codelistUtils.getDescription(EListName.NATIONAL_LAW, law.nationalLaw)
         )
-        return (
-          <Fragment key={index}>
+        return name || law.description ? (
+          <span key={index}>
             {name && (
-              <span className={index > 0 ? 'mt-2' : undefined}>
+              <>
                 {url ? (
                   <Link href={url} target='_blank' rel='noopener noreferrer'>
                     {name}
@@ -43,15 +43,13 @@ export const LegalBasisView = (props: ILegalBasisViewProps) => {
                 ) : (
                   name
                 )}
-              </span>
+                {law.description ? ': ' : ''}
+              </>
             )}
-            {law.description && (
-              <span>
-                {legalBasisLinkProcessor(codelistUtils, law.nationalLaw, law.description)}
-              </span>
-            )}
-          </Fragment>
-        )
+            {law.description &&
+              legalBasisLinkProcessor(codelistUtils, law.nationalLaw, law.description)}
+          </span>
+        ) : null
       })}
       {description && <span>{description}</span>}
     </span>
