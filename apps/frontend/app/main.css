@@ -295,7 +295,13 @@ body {
   color: var(--orkland-text);
 }
 
+/* Above sticky table headings (10), below portalled popovers (1000).
+   Keep overflow visible so search suggestions and header menus are not clipped.
+   Native modal dialogs remain in the browser's top layer. */
 .polly-white-internalheader {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   background: var(--orkland-chrome);
   color: var(--orkland-text);
   border-bottom: 1px solid var(--orkland-border);
