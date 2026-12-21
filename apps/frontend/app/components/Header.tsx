@@ -105,6 +105,7 @@ const AdminOptions = ({ showPermissionOverrides }: IAdminOptionsProps) => {
 
   const pages = [
     { label: 'Administrering av kodeverk', href: '/admin/codelist' },
+    { label: 'Personkoblinger på systemer', href: '/admin/system-contact-checks' },
     { label: 'Endringer i behandlinger', href: '/admin/process-changes' },
     { label: 'Innstillinger', href: '/admin/settings' },
     { label: 'Mail log', href: '/admin/maillog' },

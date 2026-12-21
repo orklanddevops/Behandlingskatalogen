@@ -19,6 +19,10 @@ jest.mock('../../api/SystemInformationApi', () => ({
   getSystemInformation: jest.fn(),
   saveSystemInformation: jest.fn(),
 }))
+jest.mock('../../components/SystemInformation/SystemContactWarnings', () => ({
+  __esModule: true,
+  default: () => null,
+}))
 jest.mock('../../api/ProcessorApi')
 jest.mock('../../api/TeamApi', () => ({ getAllTeams: jest.fn(), searchResourceByName: jest.fn() }))
 

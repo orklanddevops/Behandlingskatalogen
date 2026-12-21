@@ -29,6 +29,7 @@ import { CodelistContext } from '@/provider/kodeverkProvider'
 import { UserContext } from '@/provider/userProvider'
 import OrganisationSelect from '../common/OrganisationSelect'
 import EmployeePicker from './EmployeePicker'
+import SystemContactWarnings from './SystemContactWarnings'
 import SystemSectionFields, { TSystemSection, sectionTitles } from './SystemSectionFields'
 
 const formatDate = (value: string) =>
@@ -172,6 +173,7 @@ export default function SystemInformationPanel({
           </Button>
         )}
       </div>
+      <SystemContactWarnings systemCode={systemCode} version={info?.version} />
       {error && (
         <Alert variant='error' className='mb-6' role='alert'>
           {error}
