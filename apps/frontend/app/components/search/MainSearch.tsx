@@ -15,6 +15,7 @@ import {
   searchTeam,
 } from '../../api/GetAllApi'
 import { getAvdelingSearchItem, getSeksjonSearchItem } from '../../api/NomApi'
+import { searchProcessors } from '../../api/ProcessorApi'
 import {
   EObjectType,
   IDocument,
@@ -376,6 +377,24 @@ const MainSearch = () => {
                 searchResultColor.productAreaBackground
               )
               add(seksjoner)
+            })()
+          )
+        }
+
+        if (type === 'all' || type === 'processor') {
+          searches.push(
+            (async () => {
+              const processors = await searchProcessors(searchParam)
+              add(
+                processors.content.map((processor) => ({
+                  id: processor.id,
+                  sortKey: processor.name,
+                  typeName: 'Databehandler/leverandør',
+                  tagColor: searchResultColor.thirdPartyBackground,
+                  label: processor.name,
+                  type: EObjectType.PROCESSOR,
+                }))
+              )
             })()
           )
         }

@@ -64,6 +64,7 @@ export type TSearchType =
   | 'purpose'
   | 'process'
   | 'dpprocess'
+  | 'processor'
   | 'team'
   | 'seksjon'
   | 'department'

@@ -32,6 +32,7 @@ export const SelectType = (props: IProps) => {
           {SmallRadio('thirdParty', 'Ekstern part')}
           {SmallRadio('system', 'System')}
           {SmallRadio('document', 'Dokument')}
+          {SmallRadio('processor', 'Databehandlere og leverandører')}
           {SmallRadio('nationalLaw', 'Nasjonal lov')}
           {SmallRadio('gdprArticle', 'GDPR artikkel')}
         </RadioGroup>

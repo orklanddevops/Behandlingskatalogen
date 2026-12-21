@@ -5,6 +5,13 @@ import { IPageResponse, IProcessor, IProcessorFormValues } from '../constants'
 import { env } from '../util/env'
 import { mapBool } from '../util/helper-functions'
 
+export const searchProcessors = async (query: string) =>
+  (
+    await axios.get<IPageResponse<IProcessor>>(
+      `${env.pollyBaseUrl}/processor/search/${encodeURIComponent(query)}`
+    )
+  ).data
+
 export const getProcessor = async (processorId: string) => {
   return (await axios.get<IProcessor>(`${env.pollyBaseUrl}/processor/${processorId}`)).data
 }
