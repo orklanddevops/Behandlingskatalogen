@@ -148,4 +148,56 @@ class SystemContactCheckTest {
         assertThat(store.run().failed()).isTrue();
         assertThat(service.overview(null).findings()).noneMatch(f -> f.status().equals("MISSING") || f.status().equals("DISABLED"));
     }
+    @Test void missingResponsibilitiesIncludeUnregisteredSystemsAndIgnoreOtherCodelists() {
+        jdbc.update("insert into codelist values ('SYSTEM','SYSTEM-NONE','No information')");
+        jdbc.update("insert into codelist values ('THIRD_PARTY','OTHER','Not a system')");
+        system("SYSTEM-NULL", "{\"systemOwner\":null,\"administrators\":null}");
+        system("SYSTEM-EMPTY", "{\"systemOwner\":{},\"administrators\":[]}");
+        system("SYSTEM-BLANK", "{\"systemOwner\":{\"id\":\"  \"},\"administrators\":[{\"id\":\" \"},{\"name\":\"No ID\"}]}");
+        system("SYSTEM-OWNED", "{\"systemOwner\":{\"id\":\"owner\"}}");
+        system("SYSTEM-ADMIN", "{\"administrators\":[{\"id\":\"\"},{\"id\":\"administrator\"}]}");
+        var before = jdbc.queryForList("select data::text from system_information order by system_code");
+        var result = service.responsibilityOverview();
+        assertThat(result.withoutOwner()).containsExactly("SYSTEM-ADMIN","SYSTEM-BLANK","SYSTEM-EMPTY","SYSTEM-NONE","SYSTEM-NULL");
+        assertThat(result.withoutAdministrator()).containsExactly("SYSTEM-BLANK","SYSTEM-EMPTY","SYSTEM-NONE","SYSTEM-NULL","SYSTEM-OWNED");
+        assertThat(result.ownerNeedsFollowUp()).isEmpty();
+        assertThat(jdbc.queryForList("select data::text from system_information order by system_code")).isEqualTo(before);
+        verify(graph, never()).get(any());
+    }
+
+    @Test void onlyTheCurrentOwnersConfirmedDisabledOrMissingStateTriggersFollowUp() {
+        var now = Instant.now();
+        for (Status status : Status.values()) {
+            String person = UUID.randomUUID().toString();
+            system("SYSTEM-" + status.name(), data("  " + person.toUpperCase(Locale.ROOT) + "  "));
+            store.save(new ContactCheckState(person,status,now,now,null,false));
+        }
+        String failedPerson = UUID.randomUUID().toString();
+        system("SYSTEM-ERROR", data(failedPerson));
+        store.save(new ContactCheckState(failedPerson,Status.ACTIVE,now,now,null,true));
+        String oldDisabledPerson = UUID.randomUUID().toString();
+        system("SYSTEM-PREVIOUS-DISABLED", data(oldDisabledPerson));
+        store.save(new ContactCheckState(oldDisabledPerson,Status.DISABLED,now,now,null,true));
+        // A disabled administrator must not be mistaken for a disabled system owner.
+        String administrator = UUID.randomUUID().toString();
+        system("SYSTEM-ADMIN-ONLY","{\"administrators\":[{\"id\":\"" + administrator + "\"}]}");
+        store.save(new ContactCheckState(administrator,Status.DISABLED,now,now,null,false));
+        assertThat(service.responsibilityOverview().ownerNeedsFollowUp())
+                .containsExactly("SYSTEM-DISABLED","SYSTEM-MISSING","SYSTEM-PREVIOUS-DISABLED");
+        jdbc.update("update system_information set data=jsonb_set(data,'{systemOwner,id}',to_jsonb(?::text)) where system_code='SYSTEM-DISABLED'",UUID.randomUUID().toString());
+        jdbc.update("delete from codelist where code='SYSTEM-MISSING'");
+        assertThat(service.responsibilityOverview().ownerNeedsFollowUp()).containsExactly("SYSTEM-PREVIOUS-DISABLED");
+    }
+
+    @Test void anUnavailableDirectoryDoesNotPreventMissingResponsibilityFilters() {
+        system("SYSTEM-EMPTY", "{}");
+        org.springframework.beans.factory.ObjectProvider<EntraGraphClient> provider = mock(org.springframework.beans.factory.ObjectProvider.class);
+        var disabled = new SystemContactCheckService(store,provider,true);
+        var result = disabled.responsibilityOverview();
+        assertThat(result.enabled()).isFalse();
+        assertThat(result.withoutOwner()).containsExactly("SYSTEM-EMPTY");
+        assertThat(result.withoutAdministrator()).containsExactly("SYSTEM-EMPTY");
+        assertThat(result.ownerNeedsFollowUp()).isEmpty();
+    }
+
 }

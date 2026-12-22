@@ -41,6 +41,37 @@ public class SystemContactCheckStore {
         return bindings.stream().distinct().toList();
     }
 
+    public record ResponsibilityCategories(List<String> withoutOwner, List<String> withoutAdministrator, List<String> ownerNeedsFollowUp) {}
+
+    public ResponsibilityCategories responsibilityCategories() {
+        var withoutOwner = new ArrayList<String>();
+        var withoutAdministrator = new ArrayList<String>();
+        var ownerNeedsFollowUp = new ArrayList<String>();
+        // Start with CODELIST so systems without a SYSTEM_INFORMATION row are included.
+        jdbc.query("""
+                select c.code,
+                       nullif(btrim(s.data #>> '{systemOwner,id}'), '') is null as missing_owner,
+                       not exists (
+                           select 1 from jsonb_array_elements(
+                               case when jsonb_typeof(s.data->'administrators') = 'array'
+                                    then s.data->'administrators' else '[]'::jsonb end) administrator
+                           where nullif(btrim(administrator->>'id'), '') is not null
+                       ) as missing_administrator,
+                       ch.status in ('DISABLED', 'MISSING') as owner_needs_follow_up
+                from codelist c
+                left join system_information s on s.system_code = c.code
+                left join system_contact_check ch on ch.person_id = lower(btrim(s.data #>> '{systemOwner,id}'))
+                where c.list_name = 'SYSTEM'
+                order by c.code
+                """, rs -> {
+            String code = rs.getString("code");
+            if (rs.getBoolean("missing_owner")) withoutOwner.add(code);
+            if (rs.getBoolean("missing_administrator")) withoutAdministrator.add(code);
+            if (rs.getBoolean("owner_needs_follow_up")) ownerNeedsFollowUp.add(code);
+        });
+        return new ResponsibilityCategories(List.copyOf(withoutOwner), List.copyOf(withoutAdministrator), List.copyOf(ownerNeedsFollowUp));
+    }
+
     private static void addAll(List<Binding> bindings, String code, String name, String role, List<SystemInformationData.Contact> contacts) {
         if (contacts != null) contacts.forEach(contact -> add(bindings, code, name, role, contact));
     }

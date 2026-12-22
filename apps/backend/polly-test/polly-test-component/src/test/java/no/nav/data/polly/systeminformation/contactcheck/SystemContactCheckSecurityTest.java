@@ -33,10 +33,18 @@ class SystemContactCheckSecurityTest {
                 assertThat(mvc.perform(post("/admin/system-contact-checks/run").header("Test-Role",role)).andReturn().getResponse().getStatus()).isIn(401,403);
             }
             assertThat(mvc.perform(get("/system-information/SYSTEM-1/contact-checks")).andReturn().getResponse().getStatus()).isIn(401,403);
+            assertThat(mvc.perform(get("/system-information/responsibility-status")).andReturn().getResponse().getStatus()).isIn(401,403);
             verifyNoInteractions(service, job);
             when(service.enabled()).thenReturn(true);
             var overview = new SystemContactCheckService.Overview(true, new SystemContactCheckStore.Run(null,null,null,false,false), 0,List.of());
             when(service.overview(any())).thenReturn(overview);
+            when(service.responsibilityOverview()).thenReturn(new SystemContactCheckService.ResponsibilityOverview(
+                    true,overview.run(),List.of("SYSTEM-1"),List.of("SYSTEM-2"),List.of("SYSTEM-3")));
+            for (String role : List.of("READ","WRITE","SUPER","ADMIN")) {
+                var response = mvc.perform(get("/system-information/responsibility-status").header("Test-Role",role)).andReturn().getResponse();
+                assertThat(response.getStatus()).isEqualTo(200);
+                assertThat(response.getContentAsString()).contains("SYSTEM-1","SYSTEM-2","SYSTEM-3");
+            }
             assertThat(mvc.perform(get("/admin/system-contact-checks").header("Test-Role","ADMIN")).andReturn().getResponse().getStatus()).isEqualTo(200);
             assertThat(mvc.perform(post("/admin/system-contact-checks/run").header("Test-Role","ADMIN")).andReturn().getResponse().getStatus()).isEqualTo(202);
             verify(job).request();

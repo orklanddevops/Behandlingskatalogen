@@ -59,9 +59,7 @@ export const ThirdPartyListPage = () => (
     columns={1}
   />
 )
-export const SystemListPage = () => (
-  <CodelistPage listName={EListName.SYSTEM} baseUrl='/system/' title='Systemer' columns={1} />
-)
+export { default as SystemListPage } from './SystemListPage'
 export const PurposeList = () => (
   <CodelistPage listName={EListName.PURPOSE} baseUrl='/process/purpose/' columns={1} />
 )

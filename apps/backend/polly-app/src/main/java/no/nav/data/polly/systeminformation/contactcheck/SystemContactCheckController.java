@@ -22,6 +22,9 @@ public class SystemContactCheckController {
         job.request();
         return overview();
     }
+    @GetMapping("/system-information/responsibility-status")
+    public SystemContactCheckService.ResponsibilityOverview responsibilityStatus() { return service.responsibilityOverview(); }
+
     @GetMapping("/system-information/{code}/contact-checks")
     public SystemContactCheckService.Overview system(@PathVariable String code) { return service.overview(code); }
 }

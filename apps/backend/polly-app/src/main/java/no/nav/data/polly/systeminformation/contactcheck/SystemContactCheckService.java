@@ -22,6 +22,15 @@ public class SystemContactCheckService {
     public record Finding(String systemCode, String systemName, String role, String personId, String name,
                           String email, String status, Instant lastAttempt, Instant lastSuccess, boolean lookupFailed) {}
     public record Overview(boolean enabled, SystemContactCheckStore.Run run, int totalBindings, List<Finding> findings) {}
+    public record ResponsibilityOverview(boolean enabled, SystemContactCheckStore.Run run,
+                                List<String> withoutOwner, List<String> withoutAdministrator, List<String> ownerNeedsFollowUp) {}
+
+    public ResponsibilityOverview responsibilityOverview() {
+        var categories = store.responsibilityCategories();
+        return new ResponsibilityOverview(enabled, store.run(), categories.withoutOwner(),
+                categories.withoutAdministrator(), categories.ownerNeedsFollowUp());
+    }
+
     public boolean enabled() { return enabled; }
 
     public Overview overview(String systemCode) {

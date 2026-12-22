@@ -62,3 +62,26 @@ API: `GET /admin/system-contact-checks` og `POST /admin/system-contact-checks/ru
 krever ADMIN. `GET /system-information/{code}/contact-checks` krever innlogging.
 Varslene er inne i applikasjonen; første versjon sender ikke e-post eller Teams-meldinger.
 Ingen personopplysninger eller Graph-svar skrives i jobbens logger.
+
+## Filtre under Systemer
+
+Innloggede brukere får tre filtre i systemoversikten:
+
+- «Uten systemeier»: ingen lagret systemeier med en person-ID.
+- «Uten systemadministrator»: ingen administrator med person-ID i administratorlisten.
+- «Systemeier må følges opp»: gjeldende systemeier har sist kjent status DISABLED
+  eller bekreftet MISSING fra Entra-kontrollen.
+
+Manglende eier/administrator omfatter også systemer uten rad i SYSTEM_INFORMATION.
+Oppslaget starter med alle SYSTEM-oppføringer i CODELIST. Det gjør ingen nye Entra-oppslag
+og endrer ingen registreringer. Skifte eller fjerning av systemeier slår ut i filteret
+neste gang systemoversikten lastes. Andre personroller påvirker ikke eierfilteret.
+
+PENDING_MISSING, UNVERIFIABLE, NOT_CHECKED og oppslagsfeil alene regnes ikke som
+deaktiverte eller slettede kontoer. Tidligere bekreftet DISABLED/MISSING beholdes ved
+senere oppslagsfeil. Ufullstendig/utdatert eller deaktivert kontroll forklares ved
+oppfølgingsfilteret. Filtrene for manglende ansvar kan brukes selv om Entra-kontrollen er av.
+
+GET /system-information/responsibility-status krever innlogging og returnerer bare
+systemkoder og kontrollmetadata, uten personnavn eller e-postadresser. Den offentlige
+systemlisten kan fortsatt leses uten innlogging.
