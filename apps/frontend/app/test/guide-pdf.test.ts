@@ -51,3 +51,51 @@ test('all access variants generate readable multipage PDFs including Norwegian c
     }
   }
 })
+
+test('guide covers the main menu and keeps administration out of reader exports', () => {
+  expect(guideChapters.map((chapter) => chapter.slug)).toEqual([
+    'kom-i-gang',
+    'min-side',
+    'systemer',
+    'behandlinger',
+    'opplysninger-og-dokumenter',
+    'eksterne-virksomheter',
+    'kommunen-som-databehandler',
+    'begrepskatalogen',
+    'oversikt-og-kvalitet',
+    'administrasjon',
+    'begreper-og-sporsmal',
+  ])
+  const reader = visibleGuideChapters({ ...admin, write: false, admin: false })
+  expect(reader.some((chapter) => chapter.slug === 'administrasjon')).toBe(false)
+  expect(
+    reader
+      .flatMap((chapter) => chapter.articles)
+      .every((article) => ['public', 'signedIn'].includes(article.access))
+  ).toBe(true)
+})
+test('PDF supports a table of contents spanning several pages', async () => {
+  const chapters = Array.from({ length: 80 }, (_, index) => ({
+    slug: 'chapter-' + index,
+    title: 'Kapittel ' + index + ' med utfyllende overskrift',
+    summary: 'Et kapittel for å kontrollere sideinndeling.',
+    updated: '2026-12-22',
+    access: 'public' as const,
+    articles: [],
+  }))
+  const bytes = await createGuidePdf(
+    chapters,
+    'Kontroll av lang innholdsfortegnelse',
+    'https://catalog.example.invalid'
+  )
+  const pdf = await PDFDocument.load(bytes)
+  expect(pdf.getPageCount()).toBeGreaterThan(83)
+  if (process.env.BK_GUIDE_PDF_OUTPUT) {
+    const { writeFile } = await import('node:fs/promises')
+    const { join } = await import('node:path')
+    await writeFile(
+      join(process.env.BK_GUIDE_PDF_OUTPUT, 'veileder-lang-innholdsfortegnelse.pdf'),
+      bytes
+    )
+  }
+})

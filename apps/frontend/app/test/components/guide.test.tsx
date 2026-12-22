@@ -75,7 +75,7 @@ function downloadButton() {
 }
 test('anonymous overview has public chapters, old guide link and no personal chapter', async () => {
   await render()
-  expect(container.querySelector('h1')?.textContent).toBe('Veileder for Behandlingskatalogen')
+  expect(container.querySelector('h1')?.textContent).toBe('Brukerveileder for Behandlingskatalogen')
   for (const slug of ['kom-i-gang', 'systemer', 'behandlinger'])
     expect(container.querySelector('a[href="/veileder/' + slug + '"]')).not.toBeNull()
   expect(container.querySelector('a[href="/veileder/min-side"]')).toBeNull()
@@ -158,6 +158,12 @@ test('PDF includes all allowed chapters and articles regardless of current chapt
     'min-side',
     'systemer',
     'behandlinger',
+    'opplysninger-og-dokumenter',
+    'eksterne-virksomheter',
+    'kommunen-som-databehandler',
+    'begrepskatalogen',
+    'oversikt-og-kvalitet',
+    'begreper-og-sporsmal',
   ])
   expect(label).toBe('Innlogget med lesetilgang')
   expect(
@@ -176,4 +182,30 @@ test('failed PDF generation gives a visible error and allows retry', async () =>
   await act(async () => downloadButton().click())
   expect(createGuidePdf).toHaveBeenCalledTimes(2)
   expect(container.textContent).not.toContain('Kunne ikke lage PDF-en')
+})
+
+test('new chapters follow access and editing capabilities', async () => {
+  await render({}, 'opplysninger-og-dokumenter')
+  expect(container.querySelector('#finne-dokument')).not.toBeNull()
+  expect(container.querySelector('#registrere-dokument')).toBeNull()
+  await render({ signedIn: true }, 'begrepskatalogen')
+  expect(container.querySelector('#soke-begrep')).not.toBeNull()
+  expect(container.querySelector('#begrepsstatus')).toBeNull()
+  await render({ signedIn: true, write: true }, 'begrepskatalogen')
+  expect(container.querySelector('#relatere-begreper')).not.toBeNull()
+  await render({ signedIn: true, write: true, super: true }, 'administrasjon')
+  expect(container.querySelector('#importere-lover')).toBeNull()
+  expect(container.textContent).toContain('ikke tilgjengelig for valgt tilgang')
+  await render({ signedIn: true, write: true, admin: true }, 'administrasjon')
+  expect(container.querySelector('#importere-lover')).not.toBeNull()
+  expect(container.querySelector('#kontrollere-personkoblinger')).not.toBeNull()
+})
+test('search does not expose administrative import instructions to readers', async () => {
+  await render({ signedIn: true })
+  await search('Legg til i kommunens lovregister')
+  expect(container.textContent).toContain('0 treff')
+  await render({ signedIn: true, write: true, admin: true })
+  expect(
+    container.querySelector('a[href="/veileder/administrasjon#importere-lover"]')
+  ).not.toBeNull()
 })

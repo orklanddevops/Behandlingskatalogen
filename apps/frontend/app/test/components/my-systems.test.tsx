@@ -191,3 +191,8 @@ test('the menu link is first for signed-in users and is hidden for anonymous vis
   await render(false, true, true)
   expect(container.querySelector('a[href="/mine-systemer"]')).toBeNull()
 })
+
+test('the user guide keeps its existing address and uses the new menu label', async () => {
+  await render(true, true, true)
+  expect(container.querySelector('a[href="/veileder"]')?.textContent).toBe('Brukerveileder')
+})

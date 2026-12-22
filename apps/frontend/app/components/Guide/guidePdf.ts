@@ -87,15 +87,21 @@ export async function createGuidePdf(chapters: IGuideChapter[], audience: string
     'Denne utgaven inneholder emnene som er tilgjengelige for valgt tilgang. Tilganger og arbeidsmodus i katalogen endres ikke av veiledningen.'
   )
   text('PDF-en omfatter hele utvalget, uavhengig av søkeord og kapittel på nettsiden.')
-  y -= 15
-  heading('Innhold')
-  const indexLines = chapters.map((chapter) => {
-    const indexY = y
-    text(chapter.title, 11)
-    return { slug: chapter.slug, y: indexY }
-  })
-  y -= 12
   text('Les oppdatert veiledning på ' + new URL('/veileder', origin).href)
+  newPage('Innhold')
+  heading('Innhold', 21)
+  const indexLines = chapters.map((chapter) => {
+    const lines = wrap(chapter.title, regular, 11, width - margin * 2 - 65)
+    ensure(lines.length * 16.5 + 10)
+    const indexPage = page
+    const indexY = y
+    for (const line of lines) {
+      page.drawText(line, { x: margin, y, size: 11, font: regular, color: ink })
+      y -= 16.5
+    }
+    y -= 10
+    return { slug: chapter.slug, y: indexY, page: indexPage }
+  })
   const chapterPages = new Map<string, number>()
   for (const chapter of chapters) {
     newPage(chapter.title)
@@ -138,9 +144,8 @@ export async function createGuidePdf(chapters: IGuideChapter[], audience: string
   text(
     'Kontakt systemansvarlig i Orkland kommune hvis du trenger hjelp med tilgang eller registreringer.'
   )
-  const cover = pdf.getPage(0)
   for (const item of indexLines)
-    cover.drawText('Side ' + chapterPages.get(item.slug), {
+    item.page.drawText('Side ' + chapterPages.get(item.slug), {
       x: width - margin - 48,
       y: item.y,
       size: 10,

@@ -62,7 +62,7 @@ const SideBar = ({ themeMode }: { themeMode: TThemeMode }) => {
             tooltip='Oversikt og statistikk over behandlinger i databehandlingskatalogen.'
           />
           <NavItem to='/organisasjon' text='Organisasjonsstruktur' />
-          <NavItem to='/veileder' text='Veileder' />
+          <NavItem to='/veileder' text='Brukerveileder' />
         </div>
         <div className='mt-auto px-5 pb-8 pt-6'>
           <a

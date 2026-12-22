@@ -164,7 +164,7 @@ export default function Guide({ chapterSlug }: { chapterSlug?: string }) {
   return (
     <main className='max-w-6xl space-y-6'>
       <Heading level='1' size='xlarge'>
-        Veileder for Behandlingskatalogen
+        Brukerveileder for Behandlingskatalogen
       </Heading>
       <BodyLong>
         Hjelp til å finne, registrere og holde informasjonen oppdatert i Orkland kommune.
@@ -226,7 +226,10 @@ export default function Guide({ chapterSlug }: { chapterSlug?: string }) {
       {pdfError && <Alert variant='error'>{pdfError}</Alert>}
       <div className='grid items-start gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]'>
         <aside className='min-w-0 lg:sticky lg:top-24'>
-          <nav aria-label='Kapitler i veilederen' className='hidden lg:block'>
+          <nav
+            aria-label='Kapitler i brukerveilederen'
+            className='hidden lg:block lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto'
+          >
             <Heading level='2' size='small' className='mb-4'>
               Innhold
             </Heading>
@@ -237,8 +240,8 @@ export default function Guide({ chapterSlug }: { chapterSlug?: string }) {
             />
           </nav>
           <details className='rounded-lg border border-[var(--ax-border-neutral-subtle)] p-4 lg:hidden'>
-            <summary className='cursor-pointer font-semibold'>Innhold i veilederen</summary>
-            <nav aria-label='Kapitler i veilederen på mobil' className='mt-4'>
+            <summary className='cursor-pointer font-semibold'>Innhold i brukerveilederen</summary>
+            <nav aria-label='Kapitler i brukerveilederen på mobil' className='mt-4'>
               <ChapterLinks
                 chapters={chapters}
                 selected={chapterSlug}

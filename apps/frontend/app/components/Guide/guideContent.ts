@@ -1,3 +1,5 @@
+import { additionalProcessArticles, createAdditionalGuideChapters } from './guideAdditionalContent'
+
 export type TGuideAudience = 'public' | 'signedIn' | 'write' | 'super' | 'admin'
 export interface IGuideAccess {
   signedIn: boolean
@@ -40,7 +42,7 @@ export function mayReadGuide(access: IGuideAccess, audience: TGuideAudience): bo
   }
 }
 
-export const guideChapters: IGuideChapter[] = [
+const coreGuideChapters: IGuideChapter[] = [
   {
     slug: 'kom-i-gang',
     title: 'Kom i gang',
@@ -438,6 +440,15 @@ export const guideChapters: IGuideChapter[] = [
       },
     ],
   },
+]
+
+export const guideChapters: IGuideChapter[] = [
+  ...coreGuideChapters.map((chapter) =>
+    chapter.slug === 'behandlinger'
+      ? { ...chapter, articles: [...chapter.articles, ...additionalProcessArticles] }
+      : chapter
+  ),
+  ...createAdditionalGuideChapters(guideUpdated),
 ]
 
 export function visibleGuideChapters(access: IGuideAccess): IGuideChapter[] {
