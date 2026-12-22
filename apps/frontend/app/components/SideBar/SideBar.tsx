@@ -1,9 +1,11 @@
 'use client'
 
+import { Detail } from '@navikt/ds-react'
 import Image from 'next/image'
 import { useContext } from 'react'
 import { UserContext } from '@/provider/userProvider'
 import { TThemeMode } from '@/util/themeMode'
+import { version as appVersion } from '../../../package.json'
 import NavItem from './NavItem'
 
 const SideBar = ({ themeMode }: { themeMode: TThemeMode }) => {
@@ -85,6 +87,9 @@ const SideBar = ({ themeMode }: { themeMode: TThemeMode }) => {
               style={{ width: '100%', height: 'auto' }}
             />
           </a>
+          <Detail className='mt-4 text-[var(--ax-text-neutral-subtle)]'>
+            Versjon {appVersion}
+          </Detail>
         </div>
       </div>
     </nav>
