@@ -87,7 +87,7 @@ const SideBar = ({ themeMode }: { themeMode: TThemeMode }) => {
               style={{ width: '100%', height: 'auto' }}
             />
           </a>
-          <Detail className='mt-4 text-[var(--ax-text-neutral-subtle)]'>
+          <Detail className='mt-4 text-center text-[var(--ax-text-neutral-subtle)]'>
             Versjon {appVersion}
           </Detail>
         </div>
