@@ -20,9 +20,11 @@ import {
   getMySystems,
   mySystemRoles,
 } from '@/api/MySystemsApi'
+import { ITaskOverview, getMyTasks } from '@/api/TaskApi'
 import { EProcessStatus } from '@/constants'
 import { UserContext } from '@/provider/userProvider'
 import RouteLink from '../common/RouteLink'
+import MyTasksPanel from './MyTasksPanel'
 
 function SystemLinks({ systems }: { systems: IMySystemRef[] }) {
   return (
@@ -39,34 +41,40 @@ function SystemLinks({ systems }: { systems: IMySystemRef[] }) {
 
 function MySystemsContent() {
   const [role, setRole] = useState<TMySystemRole>('ALL')
-  const [tab, setTab] = useState('systems')
+  const [tab, setTab] = useState('tasks')
   const [retry, setRetry] = useState(0)
   const key = `${role}:${retry}`
   const [result, setResult] = useState<{
     key: string
     data: IMySystemsOverview | null
     error: string
+    tasks: ITaskOverview | null
+    tasksError: string
   } | null>(null)
   useEffect(() => {
     let mounted = true
-    getMySystems(role)
-      .then((data) => {
-        if (mounted) setResult({ key, data, error: '' })
-      })
-      .catch((failure) => {
-        if (!mounted) return
-        const status = axios.isAxiosError(failure) ? failure.response?.status : undefined
-        setResult({
-          key,
-          data: null,
-          error:
-            status === 403
+    Promise.allSettled([getMySystems(role), getMyTasks(role)]).then(([systems, tasks]) => {
+      if (!mounted) return
+      const failure = systems.status === 'rejected' ? systems.reason : null
+      const status = axios.isAxiosError(failure) ? failure.response?.status : undefined
+      setResult({
+        key,
+        data: systems.status === 'fulfilled' ? systems.value : null,
+        error:
+          systems.status === 'fulfilled'
+            ? ''
+            : status === 403
               ? 'Innloggingen kunne ikke knyttes til en gyldig Entra-ID. Logg inn på nytt eller kontakt administrator.'
               : status === 401
                 ? 'Innloggingen er utløpt. Logg inn på nytt for å se Min side.'
                 : 'Kunne ikke hente Min side. Prøv igjen senere.',
-        })
+        tasks: tasks.status === 'fulfilled' ? tasks.value : null,
+        tasksError:
+          tasks.status === 'rejected'
+            ? 'Kunne ikke hente oppgavene. De andre fanene kan fortsatt brukes.'
+            : '',
       })
+    })
     return () => {
       mounted = false
     }
@@ -110,6 +118,10 @@ function MySystemsContent() {
           )}
           <Tabs value={tab} onChange={setTab}>
             <Tabs.List className='flex-wrap'>
+              <Tabs.Tab
+                value='tasks'
+                label={`Mine oppgaver (${current?.tasks?.tasks.length ?? '–'})`}
+              />
               <Tabs.Tab value='systems' label={`Systemer (${data.systems.length})`} />
               <Tabs.Tab value='processes' label={`Behandlinger (${data.processes.length})`} />
               <Tabs.Tab
@@ -117,6 +129,16 @@ function MySystemsContent() {
                 label={`Databehandlere og leverandører (${data.parties.length})`}
               />
             </Tabs.List>
+            <Tabs.Panel value='tasks'>
+              {tab === 'tasks' && (
+                <MyTasksPanel
+                  overview={current?.tasks ?? null}
+                  systems={data.systems}
+                  error={current?.tasksError ?? ''}
+                  onRetry={() => setRetry((value) => value + 1)}
+                />
+              )}
+            </Tabs.Panel>
             <Tabs.Panel value='systems'>
               {tab === 'systems' && (
                 <ul className='m-0 list-none divide-y divide-[var(--ax-border-neutral-subtle)] p-0'>

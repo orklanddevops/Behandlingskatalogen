@@ -59,7 +59,7 @@ public class ProcessWriteController {
         requestValidator.validateRequest(request, false);
 
         request.setNewProcessNumber(repository.nextProcessNumber());
-        Process process = service.save(new Process().convertFromRequest(request));
+        Process process = service.create(request);
         return new ResponseEntity<>(process.convertToResponseWithPolicies(), HttpStatus.CREATED);
     }
 

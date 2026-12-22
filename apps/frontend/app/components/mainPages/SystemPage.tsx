@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { useState } from 'react'
 import { getInformationTypesBy } from '@/api/InfoTypeApi'
 import { EListName } from '@/constants/codelistConstant'
+import { useQueryParam } from '@/util/hooks'
 import { InfoTypeTable } from '../InformationType/InfoTypeTableSimple'
 import ProcessList from '../Process/ProcessList'
 import SystemInformationPanel from '../SystemInformation/SystemInformationPanel'
@@ -14,7 +15,13 @@ import { ESection } from './ProcessPage'
 
 export const SystemPage = () => {
   const { systemCode } = useParams<{ systemCode: string }>()
-  const [activeTab, setActiveTab] = useState('behandlinger')
+  const requestedTab = useQueryParam<string>('tab')
+  const initialTab =
+    requestedTab &&
+    ['behandlinger', 'opplysningstyper', ...Object.keys(sectionTitles)].includes(requestedTab)
+      ? requestedTab
+      : 'behandlinger'
+  const [activeTab, setActiveTab] = useState(initialTab)
 
   return (
     <>

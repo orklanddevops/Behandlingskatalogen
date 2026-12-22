@@ -17,6 +17,8 @@ import no.nav.data.polly.process.domain.ProcessStatus;
 import no.nav.data.polly.process.domain.repo.ProcessRepository;
 import no.nav.data.polly.process.dto.ProcessRequest;
 import no.nav.data.polly.process.dto.ProcessShortResponse;
+import no.nav.data.polly.process.review.AnnualReview;
+import no.nav.data.polly.process.review.ReviewPolicy;
 import no.nav.data.polly.teams.ResourceService;
 import no.nav.data.polly.teams.dto.Resource;
 import org.springframework.data.domain.Page;
@@ -41,7 +43,7 @@ import static no.nav.data.common.utils.StreamUtils.union;
 @Service
 @RequiredArgsConstructor
 public class ProcessService {
-
+    private final ReviewPolicy reviewPolicy;
     private final ProcessRepository processRepository;
     private final DisclosureRepository disclosureRepository;
     private final ResourceService resourceService;
@@ -55,6 +57,21 @@ public class ProcessService {
     private boolean revisionEmailEnabled;
 
 
+    private int reviewMonths() {
+        return reviewPolicy.months();
+    }
+
+    @Transactional
+    public Process create(ProcessRequest request) {
+        var process = new Process().convertFromRequest(request);
+        if (request.getStatus() == ProcessStatus.COMPLETED) {
+            AnnualReview.complete(process.getData(), AnnualReview.today(), reviewMonths());
+        } else {
+            process.getData().setNextReviewDate(AnnualReview.today().plusMonths(reviewMonths()));
+        }
+        return save(process);
+    }
+
     @Transactional
     public Process save(Process process) {
         var saved = processRepository.save(process);
@@ -66,7 +83,16 @@ public class ProcessService {
     public Process update(ProcessRequest request) {
         var process = processRepository.findByIdForUpdate(request.getIdAsUUID()).orElseThrow();
         var oldPurposes = process.getData().getPurposes();
+        boolean completed = request.getStatus() == ProcessStatus.COMPLETED &&
+                (process.getData().getStatus() != ProcessStatus.COMPLETED || request.isMarkReviewed());
+        boolean initialize = process.getData().getNextReviewDate() == null;
         process.convertFromRequest(request);
+        if (completed) {
+            AnnualReview.complete(process.getData(), AnnualReview.today(), reviewMonths());
+        } else if (initialize) {
+            process.getData().setNextReviewDate(null);
+            AnnualReview.initialize(process.getData(), AnnualReview.today(), reviewMonths());
+        }
         if (!oldPurposes.equals(request.getPurposes())) {
             process.getPolicies().forEach(p -> p.getData().setPurposes(List.copyOf(request.getPurposes())));
         }

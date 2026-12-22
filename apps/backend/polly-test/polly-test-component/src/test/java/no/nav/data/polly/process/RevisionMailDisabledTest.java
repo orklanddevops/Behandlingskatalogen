@@ -23,7 +23,7 @@ class RevisionMailDisabledTest {
         var resources = mock(ResourceService.class);
         var templates = mock(TemplateService.class);
         var mail = mock(EmailService.class);
-        var service = new ProcessService(repository, mock(DisclosureRepository.class), resources, mock(AlertService.class),
+        var service = new ProcessService(mock(no.nav.data.polly.process.review.ReviewPolicy.class), repository, mock(DisclosureRepository.class), resources, mock(AlertService.class),
                 mock(CodeUsageService.class), templates, mail, mock(PolicyRepository.class));
         var process = new Process();
         process.setId(UUID.randomUUID());

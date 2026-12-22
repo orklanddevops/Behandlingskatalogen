@@ -53,6 +53,14 @@ public class WebSecurityConfig {
         http.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.GET, "/my-systems").authenticated());
         http.authorizeHttpRequests(auth -> auth.requestMatchers("/my-systems", "/my-systems/**").denyAll());
 
+        http.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.OPTIONS,
+                "/my-tasks", "/my-notifications", "/admin/task-settings", "/admin/task-settings/**", "/privacy-contact").permitAll());
+        http.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.GET, "/privacy-contact").permitAll());
+        http.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.GET, "/my-tasks", "/my-notifications").authenticated());
+        http.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.PUT, "/my-notifications").authenticated());
+        http.authorizeHttpRequests(auth -> auth.requestMatchers("/my-tasks", "/my-tasks/**", "/my-notifications", "/my-notifications/**", "/privacy-contact").denyAll());
+        http.authorizeHttpRequests(auth -> auth.requestMatchers("/admin/task-settings", "/admin/task-settings/**").hasRole(AppRole.ADMIN.name()));
+
         if (securityProperties == null || !securityProperties.isEnabled()) {
             http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
             return http.build();

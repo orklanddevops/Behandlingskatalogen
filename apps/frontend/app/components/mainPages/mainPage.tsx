@@ -1,5 +1,4 @@
 'use client'
-
 import { BodyLong, Heading } from '@navikt/ds-react'
 import { useContext, useEffect, useState } from 'react'
 import { getDashboard } from '@/api/DashboardApi'
@@ -9,6 +8,7 @@ import { IUserContext, UserContext } from '@/provider/userProvider'
 import { LastEvents } from '../admin/audit/LastEvents'
 import { RecentEditsByUser } from '../admin/audit/RecentEditsByUser'
 import { Markdown } from '../common/Markdown'
+import PrivacyContact from '../common/PrivacyContact'
 import { ShortcutNav } from '../main/shortcutNav'
 
 export const MainPage = () => {
@@ -91,6 +91,9 @@ export const MainPage = () => {
             <div className='w-full mt-2 mb-0.5' style={{ minHeight: '550px' }}>
               <div className='bg-white p-4 rounded-lg shadow-[0px_0px_6px_3px_rgba(0,0,0,0.08)]'>
                 <Markdown source={settings?.frontpageMessage} escapeHtml={false} />
+                <div className='mt-5'>
+                  <PrivacyContact />
+                </div>
               </div>
             </div>
           </div>

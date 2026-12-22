@@ -73,6 +73,15 @@ class AnnualReviewTest {
         AnnualReview.initialize(data, LocalDate.of(2030, 1, 1));
         assertThat(data.getNextReviewDate()).isEqualTo(LocalDate.of(2025, 2, 28));
     }
+    @Test void configuredIntervalsApplyOnlyToNewOrExplicitlyReviewedDates() {
+        var data=new ProcessData();
+        AnnualReview.initialize(data,LocalDate.of(2026,1,31),6);
+        assertThat(data.getNextReviewDate()).isEqualTo(LocalDate.of(2026,7,31));
+        AnnualReview.initialize(data,LocalDate.of(2026,2,1),24);
+        assertThat(data.getNextReviewDate()).isEqualTo(LocalDate.of(2026,7,31));
+        AnnualReview.complete(data,LocalDate.of(2026,2,28),24);
+        assertThat(data.getNextReviewDate()).isEqualTo(LocalDate.of(2028,2,28));
+    }
     @Test void reviewingAnUnfinishedProcessIsRejectedByTheApiValidator() {
         var request = request(ProcessStatus.IN_PROGRESS, false);
         request.setMarkReviewed(true);

@@ -6,6 +6,7 @@ import { getDocument, getDocumentByPageAndPageSize } from '../../../api/GetAllAp
 import { getSettings, writeSettings } from '../../../api/SettingsApi'
 import { IDocument, ISettings } from '../../../constants'
 import { Markdown } from '../../common/Markdown'
+import TaskSettingsPanel from './TaskSettingsPanel'
 
 export const SettingsPage = () => {
   const [loading, setLoading] = useState<boolean>(true)
@@ -65,6 +66,7 @@ export const SettingsPage = () => {
           </div>
         </div>
       )}
+      <TaskSettingsPanel />
     </div>
   )
 }

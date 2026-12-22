@@ -2,6 +2,7 @@
 import { act } from 'react'
 import { Root, createRoot } from 'react-dom/client'
 import { IMySystemsOverview, getMySystems } from '../../api/MySystemsApi'
+import { getMyTasks, getNotificationPreference } from '../../api/TaskApi'
 import SideBar from '../../components/SideBar/SideBar'
 import MySystemsPage from '../../components/mainPages/MySystemsPage'
 import { IUserContext, UserContext } from '../../provider/userProvider'
@@ -10,6 +11,7 @@ jest.mock('../../api/MySystemsApi', () => ({
   ...jest.requireActual('../../api/MySystemsApi'),
   getMySystems: jest.fn(),
 }))
+jest.mock('../../api/TaskApi')
 jest.mock('../../util/router', () => ({
   useNavigate: () => jest.fn(),
   useLocation: () => ({ pathname: '/mine-systemer' }),
@@ -43,6 +45,13 @@ beforeEach(() => {
   container = document.createElement('div')
   document.body.appendChild(container)
   root = createRoot(container)
+  jest.mocked(getMyTasks).mockResolvedValue({ tasks: [], privacyAddress: '' })
+  jest.mocked(getNotificationPreference).mockResolvedValue({
+    subscribed: false,
+    available: false,
+    email: '',
+    message: 'Avventer oppsett',
+  })
   jest.mocked(getMySystems).mockResolvedValue(overview())
 })
 afterEach(async () => {
@@ -87,13 +96,18 @@ test('anonymous or still-loading users do not fetch a personal overview', async 
   await render(true, false)
   expect(getMySystems).not.toHaveBeenCalled()
 })
-test('signed-in readers see the three tabs, role reasons and system links', async () => {
+test('signed-in readers see tasks first and the existing three tabs, role reasons and system links', async () => {
   await render()
   expect(container.querySelector('h1')?.textContent).toBe('Min side')
   expect(getMySystems).toHaveBeenCalledWith('ALL')
+  expect(getMyTasks).toHaveBeenCalledWith('ALL')
+  expect(container.querySelector('[role=tab][aria-selected=true]')?.textContent).toContain(
+    'Mine oppgaver'
+  )
   expect(container.textContent).toContain('Systemer (1)')
   expect(container.textContent).toContain('Behandlinger (1)')
   expect(container.textContent).toContain('Databehandlere og leverandører (1)')
+  await tab('Systemer')
   expect(container.textContent).toContain('Dine roller:')
   expect(container.querySelector('a[href="/system/SYSTEM-1"]')).not.toBeNull()
   expect(container.textContent).not.toContain('Rediger')
@@ -141,6 +155,7 @@ test('late responses for a previous role cannot replace the current selection', 
 })
 test('logout removes the personal results', async () => {
   await render()
+  await tab('Systemer')
   expect(container.textContent).toContain('EksempelApp')
   await render(false)
   expect(container.textContent).not.toContain('EksempelApp')
@@ -163,6 +178,7 @@ test('lookup failures can be retried', async () => {
   )!
   await act(async () => retry.click())
   expect(getMySystems).toHaveBeenCalledTimes(2)
+  await tab('Systemer')
   expect(container.textContent).toContain('EksempelApp')
 })
 test('the menu link is first for signed-in users and is hidden for anonymous visitors', async () => {
