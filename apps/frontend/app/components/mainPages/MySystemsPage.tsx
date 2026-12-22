@@ -63,8 +63,8 @@ function MySystemsContent() {
             status === 403
               ? 'Innloggingen kunne ikke knyttes til en gyldig Entra-ID. Logg inn på nytt eller kontakt administrator.'
               : status === 401
-                ? 'Innloggingen er utløpt. Logg inn på nytt for å se Mine systemer.'
-                : 'Kunne ikke hente Mine systemer. Prøv igjen senere.',
+                ? 'Innloggingen er utløpt. Logg inn på nytt for å se Min side.'
+                : 'Kunne ikke hente Min side. Prøv igjen senere.',
         })
       })
     return () => {
@@ -88,7 +88,7 @@ function MySystemsContent() {
           </option>
         ))}
       </Select>
-      {!current && <Loader title='Henter Mine systemer' />}
+      {!current && <Loader title='Henter Min side' />}
       {current?.error && (
         <Alert variant='error'>
           {current.error}
@@ -225,7 +225,7 @@ export default function MySystemsPage() {
   return (
     <main className='max-w-6xl space-y-4 p-6'>
       <Heading level='1' size='xlarge'>
-        Mine systemer
+        Min side
       </Heading>
       <BodyLong>
         Systemer der du er registrert som systemeier, systemadministrator, superbruker eller
@@ -234,7 +234,7 @@ export default function MySystemsPage() {
       {!user.isLoaded() ? (
         <Loader title='Henter brukerinformasjon' />
       ) : !user.isLoggedIn() ? (
-        <Alert variant='info'>Logg inn for å se Mine systemer.</Alert>
+        <Alert variant='info'>Logg inn for å se Min side.</Alert>
       ) : (
         <MySystemsContent key={`${user.getIdent()}:${user.getEmail()}`} />
       )}

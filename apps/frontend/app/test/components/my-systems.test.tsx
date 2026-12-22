@@ -83,12 +83,13 @@ async function selectRole(value: string) {
 test('anonymous or still-loading users do not fetch a personal overview', async () => {
   await render(false)
   expect(getMySystems).not.toHaveBeenCalled()
-  expect(container.textContent).toContain('Logg inn for å se Mine systemer')
+  expect(container.textContent).toContain('Logg inn for å se Min side')
   await render(true, false)
   expect(getMySystems).not.toHaveBeenCalled()
 })
 test('signed-in readers see the three tabs, role reasons and system links', async () => {
   await render()
+  expect(container.querySelector('h1')?.textContent).toBe('Min side')
   expect(getMySystems).toHaveBeenCalledWith('ALL')
   expect(container.textContent).toContain('Systemer (1)')
   expect(container.textContent).toContain('Behandlinger (1)')
@@ -143,7 +144,7 @@ test('logout removes the personal results', async () => {
   expect(container.textContent).toContain('EksempelApp')
   await render(false)
   expect(container.textContent).not.toContain('EksempelApp')
-  expect(container.textContent).toContain('Logg inn for å se Mine systemer')
+  expect(container.textContent).toContain('Logg inn for å se Min side')
   expect(getMySystems).toHaveBeenCalledTimes(1)
 })
 test('empty assignments give an explanation without falling back to the global catalog', async () => {
@@ -156,7 +157,7 @@ test('empty assignments give an explanation without falling back to the global c
 test('lookup failures can be retried', async () => {
   jest.mocked(getMySystems).mockRejectedValueOnce(new Error('offline'))
   await render()
-  expect(container.textContent).toContain('Kunne ikke hente Mine systemer')
+  expect(container.textContent).toContain('Kunne ikke hente Min side')
   const retry = Array.from(container.querySelectorAll('button')).find(
     (node) => node.textContent === 'Prøv igjen'
   )!
@@ -166,6 +167,7 @@ test('lookup failures can be retried', async () => {
 })
 test('the menu link is first for signed-in users and is hidden for anonymous visitors', async () => {
   await render(true, true, true)
+  expect(container.querySelector('nav a')?.textContent).toBe('Min side')
   expect(container.querySelector('nav a')?.getAttribute('href')).toBe('/mine-systemer')
   expect(container.querySelector('a[href="/mine-systemer"]')?.getAttribute('aria-current')).toBe(
     'page'

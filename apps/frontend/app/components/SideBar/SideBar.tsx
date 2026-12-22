@@ -15,7 +15,7 @@ const SideBar = ({ themeMode }: { themeMode: TThemeMode }) => {
           {user.isLoaded() && user.isLoggedIn() && (
             <NavItem
               to='/mine-systemer'
-              text='Mine systemer'
+              text='Min side'
               tooltip='Dine systemroller og tilhørende behandlinger, databehandlere og leverandører.'
             />
           )}

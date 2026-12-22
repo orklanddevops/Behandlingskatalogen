@@ -1,6 +1,6 @@
-# Mine systemer
+# Min side
 
-Menyvalget «Mine systemer» vises øverst i venstremenyen for innloggede brukere.
+Menyvalget «Min side» vises øverst i venstremenyen for innloggede brukere.
 Siden har tre faner med antall treff: Systemer, Behandlinger og Databehandlere og leverandører.
 
 ## Utvalg
