@@ -48,6 +48,11 @@ public class WebSecurityConfig {
             http.authorizeHttpRequests(auth -> auth.requestMatchers("/team", "/team/**").authenticated());
         }
 
+        // Personal data is always scoped to an authenticated user, including local configurations.
+        http.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.OPTIONS, "/my-systems").permitAll());
+        http.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.GET, "/my-systems").authenticated());
+        http.authorizeHttpRequests(auth -> auth.requestMatchers("/my-systems", "/my-systems/**").denyAll());
+
         if (securityProperties == null || !securityProperties.isEnabled()) {
             http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
             return http.build();
