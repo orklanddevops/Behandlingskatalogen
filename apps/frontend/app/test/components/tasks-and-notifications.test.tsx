@@ -108,6 +108,34 @@ test('tasks show responsibility, overdue dates and direct links while unconfigur
   expect(container.textContent).toContain('Ingen åpne oppgaver')
   expect(container.querySelector('a[href="/process/1"]')).toBeNull()
 })
+test('notification details open from a separate help button even when opt-in is disabled', async () => {
+  jest.mocked(api.getNotificationPreference).mockResolvedValue({
+    available: false,
+    subscribed: false,
+    email: 'person@orkland.kommune.no',
+    message: 'E-postvarsling er ikke satt opp av administrator.',
+  })
+  await renderTasks()
+  expect(container.textContent).not.toContain('Ukentlig oppsummering')
+  expect(container.textContent).not.toContain('person@orkland.kommune.no')
+  const help = container.querySelector<HTMLButtonElement>(
+    'button[aria-label="Informasjon om e-postvarsling"]'
+  )!
+  expect(help.disabled).toBe(false)
+  await act(async () => help.click())
+  const tooltip = document.querySelector('[role="tooltip"]')!
+  expect(tooltip).not.toBeNull()
+  expect(tooltip.textContent).toContain('Ukentlig oppsummering')
+  expect(tooltip.textContent).toContain('uavhengig av rollefilteret')
+  expect(tooltip.textContent).toContain('E-postvarsling er ikke satt opp av administrator.')
+  expect(tooltip.textContent).toContain('person@orkland.kommune.no')
+  expect(help.getAttribute('aria-describedby')).toBe(tooltip.id)
+  expect(api.setNotificationPreference).not.toHaveBeenCalled()
+  await act(async () =>
+    help.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  )
+  expect(document.querySelector('[role="tooltip"]')).toBeNull()
+})
 test('opt-in saves only consent, and failed saves retain the previous choice', async () => {
   const ready = {
     available: true,

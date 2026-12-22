@@ -1,5 +1,6 @@
 'use client'
 
+import { InformationSquareIcon } from '@navikt/aksel-icons'
 import {
   Alert,
   BodyShort,
@@ -10,6 +11,7 @@ import {
   Loader,
   Select,
   Tag,
+  Tooltip,
 } from '@navikt/ds-react'
 import { useEffect, useState } from 'react'
 import { IMySystemsOverview, mySystemRoles } from '@/api/MySystemsApi'
@@ -35,6 +37,7 @@ export default function MyTasksPanel({
   const [preference, setPreference] = useState<INotificationPreference | null>(null)
   const [preferenceError, setPreferenceError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
   const [retry, setRetry] = useState(0)
   const [type, setType] = useState('ALL')
   useEffect(() => {
@@ -66,6 +69,18 @@ export default function MyTasksPanel({
       setSaving(false)
     }
   }
+  const notificationHelp = [
+    'Ukentlig oppsummering av alle åpne oppgaver du har oppfølgingsansvar for, uavhengig av rollefilteret.',
+    preference?.message,
+    preference?.email
+      ? `E-postadresse: ${preference.email}. Adressen kontrolleres i Entra ID ved påmelding og utsending.`
+      : '',
+    preference?.subscribed && !preference.available
+      ? 'Valget ditt er beholdt. Du kan fortsatt melde deg av.'
+      : '',
+  ]
+    .filter(Boolean)
+    .join('\n\n')
   const tasks = overview?.tasks.filter((task) => type === 'ALL' || task.type === type) ?? []
   return (
     <section className='space-y-5 py-5'>
@@ -74,34 +89,34 @@ export default function MyTasksPanel({
           Mine oppgaver
         </Heading>
         <div className='max-w-lg'>
-          <Checkbox
-            checked={!!preference?.subscribed}
-            disabled={saving || !preference || (!preference.available && !preference.subscribed)}
-            onChange={(event) => void change(event.target.checked)}
-          >
-            Ønsker e-postvarsling
-          </Checkbox>
-          <BodyShort size='small'>
-            Ukentlig oppsummering av alle åpne oppgaver du har oppfølgingsansvar for, uavhengig av
-            rollefilteret.
-          </BodyShort>
+          <div className='flex items-center gap-1'>
+            <Checkbox
+              checked={!!preference?.subscribed}
+              disabled={saving || !preference || (!preference.available && !preference.subscribed)}
+              onChange={(event) => void change(event.target.checked)}
+            >
+              Ønsker e-postvarsling
+            </Checkbox>
+            <Tooltip
+              content={notificationHelp}
+              maxChar={1000}
+              placement='bottom'
+              describesChild
+              open={helpOpen}
+              onOpenChange={setHelpOpen}
+              className='max-w-sm whitespace-pre-line break-words'
+            >
+              <Button
+                type='button'
+                variant='tertiary-neutral'
+                size='small'
+                aria-label='Informasjon om e-postvarsling'
+                icon={<InformationSquareIcon aria-hidden />}
+                onClick={() => setHelpOpen(true)}
+              />
+            </Tooltip>
+          </div>
           {!preference && !preferenceError && <Loader size='small' title='Henter varslingsvalg' />}
-          {preference && (
-            <>
-              <BodyShort size='small'>{preference.message}</BodyShort>
-              {preference.email && (
-                <BodyShort size='small'>
-                  E-postadresse: {preference.email}. Adressen kontrolleres i Entra ID ved påmelding
-                  og utsending.
-                </BodyShort>
-              )}
-              {preference.subscribed && !preference.available && (
-                <BodyShort size='small'>
-                  Valget ditt er beholdt. Du kan fortsatt melde deg av.
-                </BodyShort>
-              )}
-            </>
-          )}
           {saving && (
             <BodyShort size='small' role='status'>
               Lagrer varslingsvalg…
