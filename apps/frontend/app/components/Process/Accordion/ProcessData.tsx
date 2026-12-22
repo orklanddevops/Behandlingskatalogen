@@ -37,6 +37,7 @@ import { boolToText } from '../../common/Radio'
 import RouteLink, { ObjectLink } from '../../common/RouteLink'
 import { TeamList } from '../../common/Team'
 import StartEndDateView from '../AiUsageDescription/StartEndDateView'
+import { ProcessReviewDates } from '../ProcessReview'
 import { RetentionView } from '../Retention'
 
 const showDpiaRequiredField = (dpia?: IDpia) => {
@@ -523,6 +524,11 @@ const ProcessData = (props: IProcessDataProps) => {
         </DataText>
       )}
       <Completeness process={process} />
+
+      <ProcessReviewDates
+        lastReviewedDate={process.lastReviewedDate}
+        nextReviewDate={process.nextReviewDate}
+      />
 
       <DataText label='Status' text={''}>
         {processStatusText(process.status)}

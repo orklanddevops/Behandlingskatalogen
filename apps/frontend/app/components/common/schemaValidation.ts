@@ -522,6 +522,17 @@ export const processSchema: (purposeList: ICode[]) => yup.ObjectSchema<IProcessF
       retentionDescription: yup.string(),
     }),
     status: yup.mixed<EProcessStatus>().oneOf(Object.values(EProcessStatus)),
+    markReviewed: yup
+      .boolean()
+      .test(
+        'review-status',
+        'Velg Ferdig dokumentert for å registrere gjennomgangen.',
+        function (value) {
+          return !value || this.parent.status === EProcessStatus.COMPLETED
+        }
+      ),
+    lastReviewedDate: yup.string().nullable(),
+    nextReviewDate: yup.string().nullable(),
     qualitySystemLinks: yup
       .object({
         ...Object.fromEntries(

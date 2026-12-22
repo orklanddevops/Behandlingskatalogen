@@ -7,6 +7,8 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -43,6 +45,10 @@ public interface ProcessRepository extends JpaRepository<Process, UUID>, Process
 
     @Query(value = "select * from process where jsonb_path_exists(data, '$.qualitySystemLinks.documents[*] ? (@.type == $code)', jsonb_build_object('code', cast(?1 as text)))", nativeQuery = true)
     List<Process> findByInformationSecurityCategory(String code);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Process p where p.id = ?1")
+    Optional<Process> findByIdForUpdate(UUID id);
 
     // Count
 

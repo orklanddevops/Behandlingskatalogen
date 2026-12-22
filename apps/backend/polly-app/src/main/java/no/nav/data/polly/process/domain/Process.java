@@ -22,6 +22,7 @@ import no.nav.data.polly.codelist.dto.CodelistResponse;
 import no.nav.data.polly.legalbasis.domain.LegalBasis;
 import no.nav.data.polly.legalbasis.dto.LegalBasisRequest;
 import no.nav.data.polly.policy.domain.Policy;
+import no.nav.data.polly.process.review.AnnualReview;
 import no.nav.data.polly.process.domain.sub.Affiliation;
 import no.nav.data.polly.process.domain.sub.AiUsageDescription;
 import no.nav.data.polly.process.dto.ProcessRequest;
@@ -107,6 +108,8 @@ public class Process extends Auditable {
                 .changeStamp(ChangeStampResponse.from(this))
                 .status(data.getStatus())
                 .revisionText(data.getRevisionText())
+                .lastReviewedDate(data.getLastReviewedDate())
+                .nextReviewDate(data.getNextReviewDate())
                 .build();
     }
 
@@ -120,6 +123,9 @@ public class Process extends Auditable {
 
     // TODO: Snu avhengigheten innover
     public Process convertFromRequest(ProcessRequest request) {
+        boolean completedNow = request.getStatus() == ProcessStatus.COMPLETED
+                && (!request.isUpdate() || data.getStatus() != ProcessStatus.COMPLETED);
+
         if (!request.isUpdate()) {
             id = UUID.randomUUID();
             data.setNumber(request.getNewProcessNumber());
@@ -149,6 +155,11 @@ public class Process extends Auditable {
         }
         if (request.getStatus() != ProcessStatus.NEEDS_REVISION) {
             data.setRevisionText(null);
+        }
+        if (request.getStatus() == ProcessStatus.COMPLETED && (completedNow || request.isMarkReviewed())) {
+            AnnualReview.complete(data, AnnualReview.today());
+        } else {
+            AnnualReview.initialize(data, AnnualReview.today());
         }
         return this;
     }

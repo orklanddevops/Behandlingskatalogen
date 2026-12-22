@@ -71,7 +71,7 @@ public class ProcessWriteController {
         if (!Objects.equals(id, request.getIdAsUUID())) {
             throw new ValidationException(String.format("id mismatch in request %s and path %s", request.getId(), id));
         }
-        Optional<Process> fromRepository = repository.findById(id);
+        Optional<Process> fromRepository = repository.findByIdForUpdate(id);
         if (fromRepository.isEmpty()) {
             log.info("Cannot find Process with id={}", id);
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);

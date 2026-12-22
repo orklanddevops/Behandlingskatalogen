@@ -217,6 +217,9 @@ export const convertProcessToFormValues: (process?: Partial<IProcess>) => IProce
       retentionDescription: retention?.retentionDescription || '',
     },
     status: status || EProcessStatus.IN_PROGRESS,
+    lastReviewedDate: process?.lastReviewedDate,
+    nextReviewDate: process?.nextReviewDate,
+    markReviewed: false,
     dpia: {
       grounds: dpia?.grounds || '',
       needForDpia: mapBool(dpia?.needForDpia),
@@ -263,6 +266,7 @@ const convertFormValuesToProcess = (values: IProcessFormValues) => {
     retention: values.retention,
     qualitySystemLinks: values.qualitySystemLinks || {},
     status: values.status,
+    markReviewed: !!values.markReviewed,
     dpia: {
       grounds: values.dpia?.needForDpia
         ? ''

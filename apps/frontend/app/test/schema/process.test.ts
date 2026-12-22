@@ -82,6 +82,14 @@ describe('Process', () => {
     )
   })
 
+  it('requires completed status when confirming an annual review', () => {
+    expect({ ...createProcess(), status: EProcessStatus.COMPLETED, markReviewed: true }).toBeSchema(
+      schema
+    )
+    expect({ ...createProcess(), markReviewed: true }).toBeSchemaErrorAt(schema, 'markReviewed')
+    expect({ ...createProcess(), markReviewed: false }).toBeSchema(schema)
+  })
+
   it('Process ok', () => {
     expect(createProcess()).toBeSchema(schema)
   })

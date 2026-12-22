@@ -175,7 +175,10 @@ export interface IProcessFormValues {
   start?: string
   dpia: IDpia
   qualitySystemLinks?: TQualitySystemLinks
+  markReviewed?: boolean
   status?: EProcessStatus
+  lastReviewedDate?: string | null
+  nextReviewDate?: string | null
   usesAllInformationTypes?: boolean
   automaticProcessing?: boolean
   aiUsageDescription: IAiUsageDescription
@@ -443,6 +446,8 @@ export interface IProcess extends IDurationed {
   dpia: IDpia
   qualitySystemLinks?: TQualitySystemLinks
   status?: EProcessStatus
+  lastReviewedDate?: string | null
+  nextReviewDate?: string | null
   usesAllInformationTypes: boolean
   automaticProcessing?: boolean
   profiling?: boolean

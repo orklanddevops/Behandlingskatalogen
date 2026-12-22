@@ -59,6 +59,7 @@ public class ProcessRequest implements RequestElement {
     private DpiaRequest dpia;
     private QualitySystemLinks qualitySystemLinks;
     private ProcessStatus status;
+    private boolean markReviewed;
 
     private boolean update;
     private int requestIndex;
@@ -92,6 +93,10 @@ public class ProcessRequest implements RequestElement {
 
     @Override
     public void validate(FieldValidator validator) {
+        if (markReviewed && status != ProcessStatus.COMPLETED) {
+            validator.addError(Fields.markReviewed, "true", "invalidReviewStatus",
+                    "En gjennomgått behandling må ha status Ferdig dokumentert.");
+        }
         validator.checkUUID(Fields.id, id);
         validator.checkId(this);
         validator.checkBlank(Fields.name, name);

@@ -51,6 +51,9 @@ services:
       CLIENT_ETTERLEVELSE_ENABLED: "false"
       # false selects the internal database-backed concept catalog.
       CLIENT_TERM_CATALOG_ENABLED: "false"
+      # Annual review deadlines are checked nightly.
+      POLLY_ANNUAL_REVIEW_ENABLED: ${ANNUAL_REVIEW_ENABLED:-true}
+      POLLY_ANNUAL_REVIEW_CRON: "${ANNUAL_REVIEW_CRON:-0 15 3 * * *}"
       # Local Lovdata search snapshot; only administrator-selected documents enter CODELIST.
       CLIENT_LOVDATA_ENABLED: ${LOVDATA_ENABLED:-true}
       CLIENT_LOVDATA_CRON: "${LOVDATA_CRON:-0 0 5 * * *}"

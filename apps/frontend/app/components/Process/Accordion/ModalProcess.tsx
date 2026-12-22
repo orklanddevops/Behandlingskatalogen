@@ -40,6 +40,7 @@ import FieldProductTeam from '../../common/form/FieldProductTeam'
 import { processSchema } from '../../common/schemaValidation'
 import { DateFieldsAiUsageDescriptionModal } from '../AiUsageDescription/DateFieldsAiUsageDescriptionModal'
 import { DateFieldsProcessModal } from '../DateFieldsProcessModal'
+import { AnnualReviewConfirmation, ProcessReviewDates } from '../ProcessReview'
 import BoolField from '../common/BoolField'
 import FieldAdditionalDescription from '../common/FieldAdditionalDescription'
 import FieldCommonExternalProcessResponsible from '../common/FieldCommonExternalProcessResponsible'
@@ -692,7 +693,10 @@ const ModalProcess = ({
                               legend=''
                               hideLegend
                               className='[&_.aksel-radio-buttons]:flex [&_.aksel-radio-buttons]:flex-row [&_.aksel-radio-buttons]:flex-wrap [&_.aksel-radio-buttons]:gap-4'
-                              onChange={(value) => form.setFieldValue('status', value)}
+                              onChange={(value) => {
+                                form.setFieldValue('status', value)
+                                form.setFieldValue('markReviewed', false)
+                              }}
                             >
                               <Radio value={EProcessStatus.COMPLETED}>Ferdig dokumentert</Radio>
                               <Radio value={EProcessStatus.IN_PROGRESS}>Under arbeid</Radio>
@@ -704,6 +708,17 @@ const ModalProcess = ({
                             </RadioGroup>
                           )}
                         </Field>
+                        <AnnualReviewConfirmation
+                          status={formikBag.values.status}
+                          checked={!!formikBag.values.markReviewed}
+                          onChange={(checked) => formikBag.setFieldValue('markReviewed', checked)}
+                        />
+                        <div className='mt-4'>
+                          <ProcessReviewDates
+                            lastReviewedDate={initialValues.lastReviewedDate}
+                            nextReviewDate={initialValues.nextReviewDate}
+                          />
+                        </div>
                       </div>
                     </div>
                   </CustomizedModalBlock>

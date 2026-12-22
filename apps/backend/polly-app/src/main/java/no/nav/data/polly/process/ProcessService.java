@@ -64,7 +64,7 @@ public class ProcessService {
 
     @Transactional
     public Process update(ProcessRequest request) {
-        var process = processRepository.findById(request.getIdAsUUID()).orElseThrow();
+        var process = processRepository.findByIdForUpdate(request.getIdAsUUID()).orElseThrow();
         var oldPurposes = process.getData().getPurposes();
         process.convertFromRequest(request);
         if (!oldPurposes.equals(request.getPurposes())) {

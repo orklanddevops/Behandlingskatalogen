@@ -65,6 +65,8 @@ public class ProcessData implements Serializable {
     @Default
     private ProcessStatus status = ProcessStatus.IN_PROGRESS;
     private String revisionText;
+    private LocalDate lastReviewedDate;
+    private LocalDate nextReviewDate;
 
     public Period toPeriod() {
         return new Period(start, end);

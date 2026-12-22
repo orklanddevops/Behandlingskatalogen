@@ -59,6 +59,8 @@ public class ProcessResponse {
     private QualitySystemLinks qualitySystemLinks;
     private ProcessStatus status;
     private String revisionText;
+    private LocalDate lastReviewedDate;
+    private LocalDate nextReviewDate;
     private ChangeStampResponse changeStamp;
 
     @Singular("legalBasis")
